@@ -76,6 +76,16 @@ class FirebaseAuthService implements AuthService {
     return _mapUser(user);
   }
 
+  Stream<AuthUser?> watchAuthState() {
+    if (!isConfigured) {
+      return Stream<AuthUser?>.value(null);
+    }
+    final auth = _auth ?? FirebaseAuth.instance;
+    return auth.authStateChanges().map(
+      (user) => user == null ? null : _mapUser(user),
+    );
+  }
+
   @override
   Future<AuthUser> signInWithEmail({
     required String email,
