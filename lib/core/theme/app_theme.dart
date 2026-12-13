@@ -59,14 +59,28 @@ class AppTheme {
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.accentPrimary,
-          foregroundColor: AppColors.textOnAccent,
-          textStyle: AppTextStyles.labelButton,
-          elevation: 0,
-          minimumSize: const Size.fromHeight(48),
-          shape: const RoundedRectangleBorder(
-            borderRadius: AppRadius.button,
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return AppColors.accentDisabled;
+            }
+            if (states.contains(WidgetState.pressed)) {
+              return AppColors.accentPressed;
+            }
+            return AppColors.accentPrimary;
+          }),
+          foregroundColor: WidgetStateProperty.all(AppColors.textOnAccent),
+          overlayColor: WidgetStateProperty.all(
+            AppColors.accentPressed.withValues(alpha: 0.2),
+          ),
+          textStyle: WidgetStateProperty.all(AppTextStyles.labelButton),
+          elevation: WidgetStateProperty.all(0),
+          minimumSize: WidgetStateProperty.all(const Size.fromHeight(48)),
+          padding: WidgetStateProperty.all(
+            const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          ),
+          shape: WidgetStateProperty.all(
+            const RoundedRectangleBorder(borderRadius: AppRadius.button),
           ),
         ),
       ),
