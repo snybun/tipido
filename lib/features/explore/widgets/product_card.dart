@@ -1,0 +1,130 @@
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_radius.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/tipido_card.dart';
+import '../data/sample_products_data.dart';
+import '../models/product.dart';
+
+class ProductCard extends StatelessWidget {
+  const ProductCard({
+    super.key,
+    required this.product,
+    this.categoryLabel,
+    this.onTap,
+  });
+
+  final Product product;
+  final String? categoryLabel;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final lowestOffer = product.lowestOffer;
+    final savings = product.potentialSavings;
+
+    return TipidoCard(
+      style: TipidoCardStyle.raised,
+      padding: AppSpacing.cardCompactPadding,
+      onTap: onTap,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: AppRadius.button,
+            child: SvgPicture.asset(
+              product.imageAsset,
+              width: 64,
+              height: 64,
+            ),
+          ),
+          AppSpacing.hSm,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (categoryLabel != null)
+                            Text(
+                              categoryLabel!.toUpperCase(),
+                              style: AppTextStyles.captionMicro,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          Text(
+                            product.name,
+                            style: AppTextStyles.bodyMedium,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            '${product.brand} · ${product.unit}',
+                            style: AppTextStyles.captionMicro,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                    AppSpacing.hXs,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          SampleProductsData.formatPeso(product.lowestPrice),
+                          style: AppTextStyles.labelButton,
+                        ),
+                        if (savings > 0) ...[
+                          AppSpacing.vXxs,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.xs,
+                              vertical: 3,
+                            ),
+                            decoration: const BoxDecoration(
+                              color: AppColors.accentSoft,
+                              borderRadius: AppRadius.full,
+                            ),
+                            child: Text(
+                              'Save ${SampleProductsData.formatPeso(savings)}',
+                              style: AppTextStyles.captionMicro.copyWith(
+                                color: AppColors.textAccent,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+                AppSpacing.vXs,
+                Text(
+                  product.description,
+                  style: AppTextStyles.bodySmall,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                AppSpacing.vXs,
+                Text(
+                  'From ${lowestOffer.storeName} · ${product.offers.length} sample stores',
+                  style: AppTextStyles.captionMicro,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

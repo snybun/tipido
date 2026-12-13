@@ -6,9 +6,12 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/hamburger_menu_button.dart';
+import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/tipido_icon.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
+import '../data/sample_products_data.dart';
+import '../widgets/product_card.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -22,6 +25,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
+    const products = SampleProductsData.products;
+
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.bgPrimary,
@@ -57,6 +62,21 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 ),
               ],
             ),
+            AppSpacing.vLg,
+            SectionHeader(
+              title: 'Products (${products.length})',
+              actionLabel: 'Sample catalog',
+            ),
+            AppSpacing.vSm,
+            for (final product in products) ...[
+              ProductCard(
+                product: product,
+                categoryLabel:
+                    SampleProductsData.categoryById(product.categoryId)?.name,
+                onTap: () {},
+              ),
+              AppSpacing.vSm,
+            ],
           ],
         ),
       ),
