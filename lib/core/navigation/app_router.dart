@@ -12,6 +12,7 @@ import '../../features/explore/screens/product_details_screen.dart';
 import '../../features/favorites/screens/favorites_screen.dart';
 import '../../features/home/initial_screen.dart';
 import '../../features/home/screens/home_screen.dart';
+import '../../features/notifications/screens/notifications_screen.dart';
 import '../../features/settings/theme_preview_screen.dart';
 import '../../features/shopping_list/screens/shopping_list_screen.dart';
 import '../constants/app_constants.dart';
@@ -96,12 +97,7 @@ class AppRouter {
       case AppRoutes.notifications:
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const FeaturePlaceholderScreen(
-            title: 'Notifications',
-            subtitle:
-                'Budget alerts and price reminders will be implemented in the notifications phase.',
-            route: AppRoutes.notifications,
-          ),
+          builder: (_) => const NotificationsScreen(),
         );
       case AppRoutes.profile:
         return MaterialPageRoute<void>(
