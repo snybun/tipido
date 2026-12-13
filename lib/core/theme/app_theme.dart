@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/app_constants.dart';
 import 'app_colors.dart';
+import 'app_text_styles.dart';
 
 class AppTheme {
   AppTheme._();
@@ -25,6 +26,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
+      textTheme: AppTextStyles.textTheme,
       scaffoldBackgroundColor: AppColors.bgPrimary,
       dividerColor: AppColors.borderSubtle,
       appBarTheme: const AppBarTheme(
@@ -33,6 +35,7 @@ class AppTheme {
         scrolledUnderElevation: 0,
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
+        titleTextStyle: AppTextStyles.heading3,
       ),
       cardTheme: CardThemeData(
         color: AppColors.bgSurfaceElevated,
@@ -46,6 +49,7 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.accentPrimary,
           foregroundColor: AppColors.textOnAccent,
+          textStyle: AppTextStyles.labelButton,
           elevation: 0,
           minimumSize: const Size.fromHeight(48),
           shape: RoundedRectangleBorder(
@@ -56,7 +60,9 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.bgSurfaceInset,
-        hintStyle: const TextStyle(color: AppColors.textSecondary),
+        hintStyle: AppTextStyles.bodyRegular.copyWith(
+          color: AppColors.textSecondary,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppConstants.radiusMd),
           borderSide: BorderSide.none,
