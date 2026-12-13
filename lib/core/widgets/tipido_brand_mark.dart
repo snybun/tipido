@@ -2,15 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../constants/app_assets.dart';
-import '../constants/app_constants.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_radius.dart';
 
 class TipidoBrandMark extends StatelessWidget {
   const TipidoBrandMark({
     super.key,
     this.size = 84,
     this.glyphSize = 44,
-    this.borderRadius = AppConstants.radiusXl,
+    this.borderRadius = AppRadius.xl,
   });
 
   final double size;

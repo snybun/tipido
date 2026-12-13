@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../constants/app_constants.dart';
 import 'app_colors.dart';
+import 'app_radius.dart';
+import 'app_spacing.dart';
 import 'app_text_styles.dart';
 
 class AppTheme {
@@ -49,12 +50,12 @@ class AppTheme {
         foregroundColor: AppColors.textPrimary,
         titleTextStyle: AppTextStyles.heading3,
       ),
-      cardTheme: CardThemeData(
+      cardTheme: const CardThemeData(
         color: AppColors.bgSurfaceElevated,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusLg),
-          side: const BorderSide(color: AppColors.borderSubtle),
+          borderRadius: AppRadius.card,
+          side: BorderSide(color: AppColors.borderSubtle),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -64,8 +65,8 @@ class AppTheme {
           textStyle: AppTextStyles.labelButton,
           elevation: 0,
           minimumSize: const Size.fromHeight(48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppRadius.button,
           ),
         ),
       ),
@@ -75,26 +76,26 @@ class AppTheme {
         hintStyle: AppTextStyles.bodyRegular.copyWith(
           color: AppColors.textSecondary,
         ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+        border: const OutlineInputBorder(
+          borderRadius: AppRadius.input,
           borderSide: BorderSide.none,
         ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-          borderSide: const BorderSide(
+        focusedBorder: const OutlineInputBorder(
+          borderRadius: AppRadius.input,
+          borderSide: BorderSide(
             color: AppColors.accentPrimary,
             width: 1.5,
           ),
         ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-          borderSide: const BorderSide(
+        errorBorder: const OutlineInputBorder(
+          borderRadius: AppRadius.input,
+          borderSide: BorderSide(
             color: AppColors.statusDanger,
             width: 1.5,
           ),
         ),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppConstants.spacingMd,
+          horizontal: AppSpacing.md,
           vertical: 14,
         ),
       ),

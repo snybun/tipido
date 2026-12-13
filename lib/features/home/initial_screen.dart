@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/tipido_brand_mark.dart';
@@ -54,21 +55,17 @@ class InitialScreen extends StatelessWidget {
                       Container(
                         width: 136,
                         height: 6,
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: AppColors.bgSurfaceInset,
-                          borderRadius: BorderRadius.circular(
-                            AppConstants.radiusFull,
-                          ),
+                          borderRadius: AppRadius.full,
                         ),
                         alignment: Alignment.centerLeft,
                         child: Container(
                           width: 56,
                           height: 6,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: AppColors.accentPrimary,
-                            borderRadius: BorderRadius.circular(
-                              AppConstants.radiusFull,
-                            ),
+                            borderRadius: AppRadius.full,
                           ),
                         ),
                       ),
