@@ -1,34 +1,51 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_constants.dart';
+import 'app_colors.dart';
 
 class AppTheme {
   AppTheme._();
 
   static ThemeData get lightTheme {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF83A98D),
+      seedColor: AppColors.accentPrimary,
       brightness: Brightness.light,
+      primary: AppColors.accentPrimary,
+      onPrimary: AppColors.textOnAccent,
+      primaryContainer: AppColors.accentSoft,
+      onPrimaryContainer: AppColors.textPrimary,
+      surface: AppColors.bgSurfaceElevated,
+      onSurface: AppColors.textPrimary,
+      onSurfaceVariant: AppColors.textSecondary,
+      error: AppColors.statusDanger,
+      onError: AppColors.textOnAccent,
+      outline: AppColors.borderSubtle,
     );
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: const Color(0xFFF5F5F7),
+      scaffoldBackgroundColor: AppColors.bgPrimary,
+      dividerColor: AppColors.borderSubtle,
       appBarTheme: const AppBarTheme(
         centerTitle: true,
         elevation: 0,
         scrolledUnderElevation: 0,
         backgroundColor: Colors.transparent,
+        foregroundColor: AppColors.textPrimary,
       ),
       cardTheme: CardThemeData(
+        color: AppColors.bgSurfaceElevated,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppConstants.radiusLg),
+          side: const BorderSide(color: AppColors.borderSubtle),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.accentPrimary,
+          foregroundColor: AppColors.textOnAccent,
           elevation: 0,
           minimumSize: const Size.fromHeight(48),
           shape: RoundedRectangleBorder(
@@ -38,9 +55,25 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
+        fillColor: AppColors.bgSurfaceInset,
+        hintStyle: const TextStyle(color: AppColors.textSecondary),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppConstants.radiusMd),
           borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+          borderSide: const BorderSide(
+            color: AppColors.accentPrimary,
+            width: 1.5,
+          ),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+          borderSide: const BorderSide(
+            color: AppColors.statusDanger,
+            width: 1.5,
+          ),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppConstants.spacingMd,
