@@ -11,8 +11,10 @@ import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/tipido_icon.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
+import '../../../core/widgets/tipido_text_field.dart';
 import '../data/sample_comparison_data.dart';
 import '../models/comparison_models.dart';
+import '../widgets/comparison_product_card.dart';
 import '../widgets/store_listing_card.dart';
 
 class CompareScreen extends StatefulWidget {
@@ -29,8 +31,10 @@ class CompareScreen extends StatefulWidget {
 
 class _CompareScreenState extends State<CompareScreen> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+  final _searchController = TextEditingController();
   late ComparableProduct _selectedProduct;
-  bool _isSaved = false;
+  String _searchQuery = '';
+  final Set<String> _savedProductIds = {};
 
   @override
   void initState() {
@@ -40,16 +44,50 @@ class _CompareScreenState extends State<CompareScreen> {
     );
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  bool get _isCurrentSaved => _savedProductIds.contains(_selectedProduct.id);
+
+  void _toggleSaved() {
+    setState(() {
+      if (_savedProductIds.contains(_selectedProduct.id)) {
+        _savedProductIds.remove(_selectedProduct.id);
+      } else {
+        _savedProductIds.add(_selectedProduct.id);
+      }
+    });
+  }
+
   void _selectProduct(ComparableProduct product) {
     setState(() {
       _selectedProduct = product;
     });
   }
 
+  List<ComparableProduct> get _matchingProducts {
+    final query = _searchQuery.trim().toLowerCase();
+    if (query.isEmpty) {
+      return SampleComparisonData.products;
+    }
+    return SampleComparisonData.products.where((product) {
+      return product.name.toLowerCase().contains(query) ||
+          product.brand.toLowerCase().contains(query) ||
+          product.categoryLabel.toLowerCase().contains(query);
+    }).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final canPop = Navigator.of(context).canPop();
-    final listings = _selectedProduct.listings;
+    final matchingProducts = _matchingProducts;
+    final activeProduct = matchingProducts.any((p) => p.id == _selectedProduct.id)
+        ? _selectedProduct
+        : (matchingProducts.isNotEmpty ? matchingProducts.first : null);
+    final listings = activeProduct?.listings ?? const <StorePriceListing>[];
 
     return Scaffold(
       key: _scaffoldKey,
@@ -94,76 +132,113 @@ class _CompareScreenState extends State<CompareScreen> {
                   ),
                 ),
                 TipidoIconButton(
-                  tooltip: _isSaved ? 'Remove from saved' : 'Save product',
+                  tooltip:
+                      _isCurrentSaved ? 'Remove from saved' : 'Save product',
                   icon: TipidoIcon(
                     AppAssets.iconSaved,
                     size: 20,
-                    color: _isSaved
+                    color: _isCurrentSaved
                         ? AppColors.accentPrimary
                         : AppColors.textPrimary,
                   ),
-                  onPressed: () {
-                    setState(() => _isSaved = !_isSaved);
-                  },
+                  onPressed: activeProduct == null ? null : _toggleSaved,
                 ),
               ],
             ),
             AppSpacing.vMd,
-            SizedBox(
-              height: 36,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                clipBehavior: Clip.none,
-                itemCount: SampleComparisonData.products.length,
-                separatorBuilder: (_, _) => AppSpacing.hXs,
-                itemBuilder: (_, index) {
-                  final product = SampleComparisonData.products[index];
-                  final isSelected = product.id == _selectedProduct.id;
-                  return GestureDetector(
-                    onTap: () => _selectProduct(product),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 120),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: AppSpacing.xs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? AppColors.accentPrimary
-                            : AppColors.bgSurface,
-                        borderRadius: AppRadius.full,
-                        border: Border.all(
-                          color: isSelected
-                              ? AppColors.accentPrimary
-                              : AppColors.borderSubtle,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        product.name,
-                        style: AppTextStyles.captionMicro.copyWith(
-                          color: isSelected
-                              ? AppColors.textOnAccent
-                              : AppColors.textPrimary,
-                          fontWeight: isSelected
-                              ? AppFontWeights.semiBold
-                              : AppFontWeights.medium,
-                        ),
+            TipidoTextField(
+              controller: _searchController,
+              hintText: 'Search products to compare...',
+              textInputAction: TextInputAction.search,
+              onChanged: (value) {
+                setState(() => _searchQuery = value);
+              },
+              prefixIcon: const TipidoIcon(
+                AppAssets.iconSearch,
+                size: TipidoIconSizes.sm,
+                color: AppColors.textSecondary,
+              ),
+              suffixIcon: _searchQuery.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'Clear search',
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _searchQuery = '');
+                      },
+                      icon: const TipidoIcon(
+                        AppAssets.iconClose,
+                        size: TipidoIconSizes.sm,
+                        color: AppColors.textSecondary,
                       ),
                     ),
-                  );
-                },
-              ),
             ),
-            AppSpacing.vLg,
-            SectionHeader(
-              title: 'Store Prices (${listings.length})',
-              actionLabel: 'Sample listings',
-            ),
-            AppSpacing.vSm,
-            for (final listing in listings) ...[
-              StoreListingCard(listing: listing),
+            if (matchingProducts.isNotEmpty) ...[
               AppSpacing.vSm,
+              SizedBox(
+                height: 36,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
+                  itemCount: matchingProducts.length,
+                  separatorBuilder: (_, _) => AppSpacing.hXs,
+                  itemBuilder: (_, index) {
+                    final product = matchingProducts[index];
+                    final isSelected = product.id == activeProduct?.id;
+                    return GestureDetector(
+                      onTap: () => _selectProduct(product),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 120),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                          vertical: AppSpacing.xs,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? AppColors.accentPrimary
+                              : AppColors.bgSurface,
+                          borderRadius: AppRadius.full,
+                          border: Border.all(
+                            color: isSelected
+                                ? AppColors.accentPrimary
+                                : AppColors.borderSubtle,
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          product.name,
+                          style: AppTextStyles.captionMicro.copyWith(
+                            color: isSelected
+                                ? AppColors.textOnAccent
+                                : AppColors.textPrimary,
+                            fontWeight: isSelected
+                                ? AppFontWeights.semiBold
+                                : AppFontWeights.medium,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+            if (activeProduct != null) ...[
+              AppSpacing.vMd,
+              ComparisonProductCard(
+                product: activeProduct,
+                isSaved: _savedProductIds.contains(activeProduct.id),
+                onToggleSave: _toggleSaved,
+              ),
+              AppSpacing.vLg,
+              SectionHeader(
+                title: 'Store Prices (${listings.length})',
+                actionLabel: 'Sample listings',
+              ),
+              AppSpacing.vSm,
+              for (final listing in listings) ...[
+                StoreListingCard(listing: listing),
+                AppSpacing.vSm,
+              ],
             ],
           ],
         ),
