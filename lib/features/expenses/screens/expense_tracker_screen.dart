@@ -142,6 +142,14 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
           expenses,
           store.referenceDate,
         );
+        final monthlyTotal = ExpenseCalculator.calculateMonthlySpending(
+          expenses,
+          store.referenceDate,
+        );
+        final monthlyCount = ExpenseCalculator.countMonthlyExpenses(
+          expenses,
+          store.referenceDate,
+        );
         final groupedExpenses = ExpenseCalculator.groupExpensesByDate(
           expenses,
           store.referenceDate,
@@ -203,6 +211,8 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
                 SpendingOverviewRow(
                   dailyTotal: dailyTotal,
                   dailyCount: dailyCount,
+                  monthlyTotal: monthlyTotal,
+                  monthlyCount: monthlyCount,
                 ),
                 AppSpacing.vMd,
                 TipidoPrimaryButton(

@@ -120,4 +120,25 @@ class ExpenseCalculator {
       referenceDate,
     ).length;
   }
+
+  static double calculateMonthlySpending(
+    List<BudgetExpense> expenses,
+    DateTime referenceDate,
+  ) {
+    final monthItems = BudgetCalculator.filterMonthlyExpenses(
+      expenses,
+      referenceDate,
+    );
+    return BudgetCalculator.calculateTotalSpending(monthItems);
+  }
+
+  static int countMonthlyExpenses(
+    List<BudgetExpense> expenses,
+    DateTime referenceDate,
+  ) {
+    return BudgetCalculator.filterMonthlyExpenses(
+      expenses,
+      referenceDate,
+    ).length;
+  }
 }
