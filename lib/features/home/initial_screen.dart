@@ -7,6 +7,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/tipido_brand_mark.dart';
+import '../../core/widgets/tipido_primary_button.dart';
 import '../../core/widgets/tipido_secondary_button.dart';
 
 class InitialScreen extends StatelessWidget {
@@ -77,7 +78,14 @@ class InitialScreen extends StatelessWidget {
                         style: AppTextStyles.captionMicro,
                         textAlign: TextAlign.center,
                       ),
-                      AppSpacing.vSm,
+                      AppSpacing.vLg,
+                      TipidoPrimaryButton(
+                        label: 'Log In',
+                        onPressed: () {
+                          Navigator.of(context).pushNamed(AppRoutes.login);
+                        },
+                      ),
+                      AppSpacing.vXs,
                       TipidoGhostButton(
                         label: 'Preview Design System',
                         onPressed: () {

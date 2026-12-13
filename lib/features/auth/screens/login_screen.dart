@@ -1,0 +1,121 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/constants/app_constants.dart';
+import '../../../core/constants/app_routes.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/tipido_brand_mark.dart';
+import '../../../core/widgets/tipido_card.dart';
+import '../../../core/widgets/tipido_primary_button.dart';
+import '../../../core/widgets/tipido_secondary_button.dart';
+import '../../../core/widgets/tipido_text_field.dart';
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.bgPrimary,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: AppSpacing.screenPadding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Row(
+                children: [
+                  TipidoBrandMark(size: 36, glyphSize: 20, borderRadius: 10),
+                  AppSpacing.hSm,
+                  Text(AppConstants.appName, style: AppTextStyles.heading3),
+                ],
+              ),
+              AppSpacing.vXxl,
+              const Text('Welcome back', style: AppTextStyles.screenTitle),
+              AppSpacing.vXs,
+              Text(
+                'Sign in to compare everyday prices and stay on top of your budget.',
+                style: AppTextStyles.bodyRegular.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              AppSpacing.vXl,
+              TipidoCard(
+                style: TipidoCardStyle.raised,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TipidoTextField(
+                      controller: _emailController,
+                      label: 'Email',
+                      hintText: 'name@example.com',
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                    ),
+                    AppSpacing.vMd,
+                    TipidoTextField(
+                      controller: _passwordController,
+                      label: 'Password',
+                      hintText: 'Enter your password',
+                      obscureText: true,
+                      textInputAction: TextInputAction.done,
+                    ),
+                    AppSpacing.vXs,
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TipidoGhostButton(
+                        label: 'Forgot password?',
+                        onPressed: () {
+                          Navigator.of(context).pushNamed(
+                            AppRoutes.forgotPassword,
+                          );
+                        },
+                      ),
+                    ),
+                    AppSpacing.vMd,
+                    TipidoPrimaryButton(
+                      label: 'Log In',
+                      onPressed: () {},
+                    ),
+                  ],
+                ),
+              ),
+              AppSpacing.vXl,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    "Don't have an account?",
+                    style: AppTextStyles.bodySmall,
+                  ),
+                  TipidoGhostButton(
+                    label: 'Sign Up',
+                    onPressed: () {
+                      Navigator.of(context).pushNamed(AppRoutes.register);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

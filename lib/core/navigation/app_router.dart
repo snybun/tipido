@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/auth/screens/login_screen.dart';
 import '../../features/home/initial_screen.dart';
 import '../../features/settings/theme_preview_screen.dart';
 import '../constants/app_constants.dart';
@@ -14,6 +15,12 @@ class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const InitialScreen(),
+        );
+      case AppRoutes.auth:
+      case AppRoutes.login:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const LoginScreen(),
         );
       case AppRoutes.themePreview:
         return MaterialPageRoute<void>(
