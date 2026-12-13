@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/constants/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../auth/services/auth_service.dart';
+import '../data/sample_dashboard_data.dart';
+import '../widgets/budget_overview_card.dart';
 import '../widgets/dashboard_header.dart';
 import '../widgets/dashboard_search_bar.dart';
 
@@ -68,6 +71,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: Theme.of(context).textTheme.labelSmall,
               ),
             ],
+            AppSpacing.vMd,
+            BudgetOverviewCard(
+              summary: SampleDashboardData.budgetSummary,
+              onTap: () => Navigator.of(context).pushNamed(AppRoutes.budget),
+            ),
           ],
         ),
       ),
