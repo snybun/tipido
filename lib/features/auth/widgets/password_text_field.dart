@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/tipido_text_field.dart';
 
-class PasswordTextField extends StatelessWidget {
+class PasswordTextField extends StatefulWidget {
   const PasswordTextField({
     super.key,
     required this.controller,
@@ -26,23 +26,47 @@ class PasswordTextField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
 
   @override
+  State<PasswordTextField> createState() => _PasswordTextFieldState();
+}
+
+class _PasswordTextFieldState extends State<PasswordTextField> {
+  bool _obscureText = true;
+
+  void _toggleVisibility() {
+    setState(() {
+      _obscureText = !_obscureText;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return TipidoTextField(
-      controller: controller,
-      label: label,
-      hintText: hintText,
-      errorText: errorText,
-      enabled: enabled,
-      obscureText: true,
+      controller: widget.controller,
+      label: widget.label,
+      hintText: widget.hintText,
+      errorText: widget.errorText,
+      enabled: widget.enabled,
+      obscureText: _obscureText,
       enableSuggestions: false,
       autocorrect: false,
-      textInputAction: textInputAction,
-      onChanged: onChanged,
-      onSubmitted: onSubmitted,
+      textInputAction: widget.textInputAction,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
       prefixIcon: const Icon(
         Icons.lock_outline_rounded,
         size: 18,
         color: AppColors.textSecondary,
+      ),
+      suffixIcon: IconButton(
+        tooltip: _obscureText ? 'Show password' : 'Hide password',
+        onPressed: widget.enabled ? _toggleVisibility : null,
+        icon: Icon(
+          _obscureText
+              ? Icons.visibility_outlined
+              : Icons.visibility_off_outlined,
+          size: 20,
+          color: AppColors.textSecondary,
+        ),
       ),
     );
   }
