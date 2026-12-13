@@ -14,6 +14,7 @@ import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../auth/services/auth_service.dart';
 import '../models/profile_models.dart';
+import '../services/profile_storage_service.dart';
 import '../state/profile_store.dart';
 import '../widgets/edit_profile_sheet.dart';
 import '../widgets/profile_avatar.dart';
@@ -23,9 +24,11 @@ class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
     super.key,
     this.profileStore,
+    this.storageService = const FirebaseProfileStorageService(),
   });
 
   final ProfileStore? profileStore;
+  final ProfileStorageService storageService;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -85,15 +88,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (selected == null || !mounted) {
       return;
     }
-    profileStore.updatePhotoSelection(
-      uid: profile.uid,
-      selection: selected,
-    );
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Profile picture updated')),
+    try {
+      final result = await widget.storageService.uploadProfileImage(
+        uid: profile.uid,
+        selection: selected,
       );
+      if (!mounted) {
+        return;
+      }
+      profileStore.updatePhotoSelection(
+        uid: profile.uid,
+        selection: selected,
+        syncStatus: result.statusMessage,
+      );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(result.statusMessage)));
+    } on FormatException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error.message)));
+    }
   }
 
   @override
