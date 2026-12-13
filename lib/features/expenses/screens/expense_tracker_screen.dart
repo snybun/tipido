@@ -1,14 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/hamburger_menu_button.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../../core/widgets/tipido_icon.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
+import '../../../core/widgets/tipido_text_field.dart';
 import '../../budget/data/sample_budget_data.dart';
 import '../../budget/models/budget_models.dart';
 import '../../budget/state/budget_store.dart';
@@ -36,11 +40,15 @@ class ExpenseTrackerScreen extends StatefulWidget {
 
 class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+  final _searchController = TextEditingController();
   BudgetStore? _localStore;
+  ExpenseDateFilter _dateFilter = ExpenseDateFilter.all;
   ExpenseCategory? _selectedCategory;
+  String _searchQuery = '';
 
   @override
   void dispose() {
+    _searchController.dispose();
     _localStore?.dispose();
     super.dispose();
   }
@@ -54,6 +62,20 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
       return scoped;
     }
     return _localStore ??= BudgetStore();
+  }
+
+  bool get _hasActiveFilters =>
+      _dateFilter != ExpenseDateFilter.all ||
+      _selectedCategory != null ||
+      _searchQuery.trim().isNotEmpty;
+
+  void _clearFilters() {
+    _searchController.clear();
+    setState(() {
+      _dateFilter = ExpenseDateFilter.all;
+      _selectedCategory = null;
+      _searchQuery = '';
+    });
   }
 
   Future<void> _openAddExpense(BudgetStore store) async {
@@ -142,7 +164,9 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
         final filteredExpenses = ExpenseCalculator.filterExpenses(
           expenses: expenses,
           referenceDate: store.referenceDate,
+          dateFilter: _dateFilter,
           categoryFilter: _selectedCategory,
+          searchQuery: _searchQuery,
         );
         final metrics = ExpenseCalculator.summarizeMetrics(
           allExpenses: expenses,
@@ -166,6 +190,11 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
           referenceDate: store.referenceDate,
         );
 
+        final categorySummaryLabel = _selectedCategory?.label ??
+            (_dateFilter == ExpenseDateFilter.all
+                ? 'All Time'
+                : _dateFilter.label);
+
         return Scaffold(
           key: _scaffoldKey,
           backgroundColor: AppColors.bgPrimary,
@@ -175,6 +204,7 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
               physics: const AlwaysScrollableScrollPhysics(
                 parent: BouncingScrollPhysics(),
               ),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.xl,
                 AppSpacing.lg,
@@ -224,6 +254,20 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
                   dailyCount: metrics.dailyCount,
                   monthlyTotal: metrics.monthlyTotal,
                   monthlyCount: metrics.monthlyCount,
+                  onTapDaily: () {
+                    setState(() {
+                      _dateFilter = _dateFilter == ExpenseDateFilter.today
+                          ? ExpenseDateFilter.all
+                          : ExpenseDateFilter.today;
+                    });
+                  },
+                  onTapMonthly: () {
+                    setState(() {
+                      _dateFilter = _dateFilter == ExpenseDateFilter.thisMonth
+                          ? ExpenseDateFilter.all
+                          : ExpenseDateFilter.thisMonth;
+                    });
+                  },
                 ),
                 AppSpacing.vSm,
                 BudgetSyncCard(
@@ -233,37 +277,118 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
                     Navigator.of(context).pushNamed(AppRoutes.budget);
                   },
                 ),
-                AppSpacing.vSm,
-                ExpenseCategorySummaryCard(
-                  categories: metrics.categorySummaries,
-                  filterLabel: _selectedCategory?.label ?? 'All Time',
-                  selectedCategory: _selectedCategory,
-                  onSelectCategory: (category) {
-                    setState(() => _selectedCategory = category);
-                  },
-                ),
                 AppSpacing.vMd,
                 TipidoPrimaryButton(
                   label: 'Record New Expense',
                   onPressed: () => _openAddExpense(store),
                 ),
+                AppSpacing.vMd,
+                TipidoTextField(
+                  controller: _searchController,
+                  hintText: 'Search expenses, categories, or notes...',
+                  textInputAction: TextInputAction.search,
+                  onChanged: (value) {
+                    setState(() => _searchQuery = value);
+                  },
+                  prefixIcon: const TipidoIcon(
+                    AppAssets.iconSearch,
+                    size: TipidoIconSizes.sm,
+                    color: AppColors.textSecondary,
+                  ),
+                  suffixIcon: _searchQuery.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Clear search',
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _searchQuery = '');
+                          },
+                          icon: const TipidoIcon(
+                            AppAssets.iconClose,
+                            size: TipidoIconSizes.sm,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                ),
+                AppSpacing.vSm,
+                SizedBox(
+                  height: 36,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    clipBehavior: Clip.none,
+                    itemCount: ExpenseDateFilter.values.length,
+                    separatorBuilder: (_, _) => AppSpacing.hXs,
+                    itemBuilder: (_, index) {
+                      final filter = ExpenseDateFilter.values[index];
+                      final selected = filter == _dateFilter;
+                      return GestureDetector(
+                        onTap: () => setState(() => _dateFilter = filter),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 120),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: AppSpacing.xs,
+                          ),
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? AppColors.accentPrimary
+                                : AppColors.bgSurface,
+                            borderRadius: AppRadius.full,
+                            border: Border.all(
+                              color: selected
+                                  ? AppColors.accentPrimary
+                                  : AppColors.borderSubtle,
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            filter.label,
+                            style: AppTextStyles.captionMicro.copyWith(
+                              color: selected
+                                  ? AppColors.textOnAccent
+                                  : AppColors.textPrimary,
+                              fontWeight: selected
+                                  ? AppFontWeights.semiBold
+                                  : AppFontWeights.medium,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                AppSpacing.vSm,
+                ExpenseCategorySummaryCard(
+                  categories: metrics.categorySummaries,
+                  filterLabel: categorySummaryLabel,
+                  selectedCategory: _selectedCategory,
+                  onSelectCategory: (category) {
+                    setState(() => _selectedCategory = category);
+                  },
+                ),
                 AppSpacing.vLg,
                 SectionHeader(
                   title: 'Expense History (${filteredExpenses.length})',
-                  actionLabel:
-                      _selectedCategory != null ? 'Clear filter' : null,
-                  onActionPressed: _selectedCategory != null
-                      ? () => setState(() => _selectedCategory = null)
-                      : null,
+                  actionLabel: _hasActiveFilters
+                      ? 'Reset filters'
+                      : SampleBudgetData.formatPeso(metrics.filteredTotal),
+                  onActionPressed: _hasActiveFilters ? _clearFilters : null,
                 ),
                 AppSpacing.vSm,
                 if (filteredExpenses.isEmpty)
                   DashboardEmptyState(
-                    title: 'No expenses recorded yet',
-                    message:
-                        'Add your first purchase to start tracking daily and monthly spending.',
-                    actionLabel: 'Record New Expense',
-                    onActionPressed: () => _openAddExpense(store),
+                    title: _hasActiveFilters
+                        ? 'No matching expenses'
+                        : 'No expenses recorded yet',
+                    message: _hasActiveFilters
+                        ? 'Try a different date range, category, or search term.'
+                        : 'Add your first purchase to start tracking daily and monthly spending.',
+                    actionLabel: _hasActiveFilters
+                        ? 'Clear filters'
+                        : 'Record New Expense',
+                    onActionPressed: _hasActiveFilters
+                        ? _clearFilters
+                        : () => _openAddExpense(store),
                     icon: Icons.receipt_long_outlined,
                   )
                 else
@@ -300,6 +425,12 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
                     ],
                     AppSpacing.vXs,
                   ],
+                AppSpacing.vMd,
+                const Text(
+                  'Initial sample transactions are preloaded for preview — recorded, edited, or deleted expenses sync directly with My Budget.',
+                  style: AppTextStyles.captionMicro,
+                  textAlign: TextAlign.center,
+                ),
               ],
             ),
           ),

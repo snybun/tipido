@@ -151,141 +151,153 @@ class _ExpenseFormSheetContentState extends State<_ExpenseFormSheetContent> {
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * 0.85,
         ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: const BoxDecoration(
-                    color: AppColors.borderSubtle,
-                    borderRadius: AppRadius.full,
-                  ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: const BoxDecoration(
+                  color: AppColors.borderSubtle,
+                  borderRadius: AppRadius.full,
                 ),
               ),
-              AppSpacing.vMd,
-              Text(
-                _isEditing ? 'Edit Expense' : 'Add Expense',
-                style: AppTextStyles.heading3,
-              ),
-              AppSpacing.vXxs,
-              const Text(
-                'Recorded expenses sync automatically with your daily, weekly, and monthly budgets.',
-                style: AppTextStyles.bodySmall,
-              ),
-              AppSpacing.vMd,
-              TipidoTextField(
-                controller: _titleController,
-                label: 'Product or expense name',
-                hintText: 'e.g. 1L Milk or Grocery Run',
-                errorText: _titleError,
-                textInputAction: TextInputAction.next,
-                onChanged: (_) {
-                  if (_titleError != null) {
-                    setState(() => _titleError = null);
-                  }
-                },
-              ),
-              AppSpacing.vSm,
-              TipidoTextField(
-                controller: _amountController,
-                label: 'Price (₱)',
-                hintText: 'e.g. 185',
-                errorText: _amountError,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                textInputAction: TextInputAction.next,
-                onChanged: (_) {
-                  if (_amountError != null) {
-                    setState(() => _amountError = null);
-                  }
-                },
-              ),
-              AppSpacing.vMd,
-              ExpenseCategoryPicker(
-                selectedCategory: _selectedCategory,
-                onSelected: (category) {
-                  setState(() => _selectedCategory = category);
-                },
-              ),
-              AppSpacing.vMd,
-              const Text('TRANSACTION DATE', style: AppTextStyles.eyebrow),
-              AppSpacing.vXs,
-              Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  ChoiceChip(
-                    label: const Text('Today'),
-                    selected: isToday,
-                    onSelected: (_) => setState(() => _selectedDate = today),
-                    selectedColor: AppColors.accentSoft,
-                    backgroundColor: AppColors.bgSurfaceInset,
-                    side: BorderSide(
-                      color: isToday
-                          ? AppColors.accentPrimary
-                          : AppColors.borderSubtle,
+            ),
+            AppSpacing.vMd,
+            Text(
+              _isEditing ? 'Edit Expense' : 'Add Expense',
+              style: AppTextStyles.heading3,
+            ),
+            AppSpacing.vXxs,
+            const Text(
+              'Recorded expenses sync automatically with your daily, weekly, and monthly budgets.',
+              style: AppTextStyles.bodySmall,
+            ),
+            AppSpacing.vMd,
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TipidoTextField(
+                      controller: _titleController,
+                      label: 'Product or expense name',
+                      hintText: 'e.g. 1L Milk or Grocery Run',
+                      errorText: _titleError,
+                      textInputAction: TextInputAction.next,
+                      onChanged: (_) {
+                        if (_titleError != null) {
+                          setState(() => _titleError = null);
+                        }
+                      },
                     ),
-                  ),
-                  ChoiceChip(
-                    label: const Text('Yesterday'),
-                    selected: isYesterday,
-                    onSelected: (_) =>
-                        setState(() => _selectedDate = yesterday),
-                    selectedColor: AppColors.accentSoft,
-                    backgroundColor: AppColors.bgSurfaceInset,
-                    side: BorderSide(
-                      color: isYesterday
-                          ? AppColors.accentPrimary
-                          : AppColors.borderSubtle,
+                    AppSpacing.vSm,
+                    TipidoTextField(
+                      controller: _amountController,
+                      label: 'Price (₱)',
+                      hintText: 'e.g. 185',
+                      errorText: _amountError,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      textInputAction: TextInputAction.next,
+                      onChanged: (_) {
+                        if (_amountError != null) {
+                          setState(() => _amountError = null);
+                        }
+                      },
                     ),
-                  ),
-                  ActionChip(
-                    avatar: const Icon(Icons.calendar_today_outlined, size: 15),
-                    label: Text(
-                      !isToday && !isYesterday
-                          ? '${SampleBudgetData.monthShortName(_selectedDate.month)} ${_selectedDate.day}, ${_selectedDate.year}'
-                          : 'Pick date',
+                    AppSpacing.vMd,
+                    ExpenseCategoryPicker(
+                      selectedCategory: _selectedCategory,
+                      onSelected: (category) {
+                        setState(() => _selectedCategory = category);
+                      },
                     ),
-                    onPressed: _pickCustomDate,
-                    backgroundColor: !isToday && !isYesterday
-                        ? AppColors.accentSoft
-                        : AppColors.bgSurfaceInset,
-                    side: BorderSide(
-                      color: !isToday && !isYesterday
-                          ? AppColors.accentPrimary
-                          : AppColors.borderSubtle,
+                    AppSpacing.vMd,
+                    const Text('TRANSACTION DATE', style: AppTextStyles.eyebrow),
+                    AppSpacing.vXs,
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        ChoiceChip(
+                          label: const Text('Today'),
+                          selected: isToday,
+                          onSelected: (_) =>
+                              setState(() => _selectedDate = today),
+                          selectedColor: AppColors.accentSoft,
+                          backgroundColor: AppColors.bgSurfaceInset,
+                          side: BorderSide(
+                            color: isToday
+                                ? AppColors.accentPrimary
+                                : AppColors.borderSubtle,
+                          ),
+                        ),
+                        ChoiceChip(
+                          label: const Text('Yesterday'),
+                          selected: isYesterday,
+                          onSelected: (_) =>
+                              setState(() => _selectedDate = yesterday),
+                          selectedColor: AppColors.accentSoft,
+                          backgroundColor: AppColors.bgSurfaceInset,
+                          side: BorderSide(
+                            color: isYesterday
+                                ? AppColors.accentPrimary
+                                : AppColors.borderSubtle,
+                          ),
+                        ),
+                        ActionChip(
+                          avatar: const Icon(
+                            Icons.calendar_today_outlined,
+                            size: 15,
+                          ),
+                          label: Text(
+                            !isToday && !isYesterday
+                                ? '${SampleBudgetData.monthShortName(_selectedDate.month)} ${_selectedDate.day}, ${_selectedDate.year}'
+                                : 'Pick date',
+                          ),
+                          onPressed: _pickCustomDate,
+                          backgroundColor: !isToday && !isYesterday
+                              ? AppColors.accentSoft
+                              : AppColors.bgSurfaceInset,
+                          side: BorderSide(
+                            color: !isToday && !isYesterday
+                                ? AppColors.accentPrimary
+                                : AppColors.borderSubtle,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
-              ),
-              if (_dateError != null) ...[
-                AppSpacing.vXs,
-                Text(
-                  _dateError!,
-                  style: AppTextStyles.captionMicro.copyWith(
-                    color: AppColors.statusDanger,
-                  ),
+                    if (_dateError != null) ...[
+                      AppSpacing.vXs,
+                      Text(
+                        _dateError!,
+                        style: AppTextStyles.captionMicro.copyWith(
+                          color: AppColors.statusDanger,
+                        ),
+                      ),
+                    ],
+                    AppSpacing.vSm,
+                    TipidoTextField(
+                      controller: _noteController,
+                      label: 'Note (optional)',
+                      hintText: 'e.g. Store B or brand detail',
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _submit(),
+                    ),
+                  ],
                 ),
-              ],
-              AppSpacing.vSm,
-              TipidoTextField(
-                controller: _noteController,
-                label: 'Note (optional)',
-                hintText: 'e.g. Store B or brand detail',
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _submit(),
               ),
-              AppSpacing.vLg,
-              TipidoPrimaryButton(
-                label: _isEditing ? 'Save Changes' : 'Save Expense',
-                onPressed: _submit,
-              ),
-            ],
-          ),
+            ),
+            AppSpacing.vMd,
+            TipidoPrimaryButton(
+              label: _isEditing ? 'Save Changes' : 'Save Expense',
+              onPressed: _submit,
+            ),
+          ],
         ),
       ),
     );
