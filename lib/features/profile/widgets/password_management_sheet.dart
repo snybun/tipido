@@ -214,7 +214,9 @@ class _PasswordManagementContentState
                     if (_bannerMessage != null) ...[
                       AuthMessageBanner(
                         message: _bannerMessage!,
-                        isError: _isErrorBanner,
+                        type: _isErrorBanner
+                            ? AuthMessageType.error
+                            : AuthMessageType.success,
                       ),
                       AppSpacing.vMd,
                     ],

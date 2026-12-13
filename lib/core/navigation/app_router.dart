@@ -21,7 +21,6 @@ import '../../features/settings/theme_preview_screen.dart';
 import '../../features/shopping_list/screens/shopping_list_screen.dart';
 import '../constants/app_constants.dart';
 import '../constants/app_routes.dart';
-import '../widgets/feature_placeholder_screen.dart';
 
 class AppRouter {
   AppRouter._();

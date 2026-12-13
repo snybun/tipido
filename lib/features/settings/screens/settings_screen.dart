@@ -117,7 +117,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     final listenables = <Listenable>[
       profileStore,
-      if (notificationStore != null) notificationStore,
+      ?notificationStore,
     ];
 
     return AnimatedBuilder(

@@ -360,6 +360,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ],
                   ),
                 ),
+                AppSpacing.vMd,
+                const Text(
+                  'Profile details, photos, and settings stay private to your Tipido account.',
+                  style: AppTextStyles.captionMicro,
+                  textAlign: TextAlign.center,
+                ),
               ],
             ),
           ),
