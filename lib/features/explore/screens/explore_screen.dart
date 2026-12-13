@@ -11,6 +11,7 @@ import '../../../core/widgets/tipido_icon.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../data/sample_products_data.dart';
+import '../widgets/explore_category_card.dart';
 import '../widgets/product_card.dart';
 
 class ExploreScreen extends StatefulWidget {
@@ -22,10 +23,25 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+  String? _selectedCategoryId;
+
+  void _toggleCategory(String categoryId) {
+    setState(() {
+      _selectedCategoryId =
+          _selectedCategoryId == categoryId ? null : categoryId;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    const products = SampleProductsData.products;
+    final visibleProducts = _selectedCategoryId == null
+        ? SampleProductsData.products
+        : SampleProductsData.products
+            .where((product) => product.categoryId == _selectedCategoryId)
+            .toList();
+    final selectedCategory = _selectedCategoryId == null
+        ? null
+        : SampleProductsData.categoryById(_selectedCategoryId!);
 
     return Scaffold(
       key: _scaffoldKey,
@@ -64,11 +80,44 @@ class _ExploreScreenState extends State<ExploreScreen> {
             ),
             AppSpacing.vLg,
             SectionHeader(
-              title: 'Products (${products.length})',
-              actionLabel: 'Sample catalog',
+              title: 'Categories',
+              actionLabel: selectedCategory != null ? 'View all' : null,
+              onActionPressed: selectedCategory != null
+                  ? () => setState(() => _selectedCategoryId = null)
+                  : null,
             ),
             AppSpacing.vSm,
-            for (final product in products) ...[
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: SampleProductsData.categories.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: AppSpacing.sm,
+                crossAxisSpacing: AppSpacing.sm,
+                mainAxisExtent: 118,
+              ),
+              itemBuilder: (_, index) {
+                final category = SampleProductsData.categories[index];
+                return ExploreCategoryCard(
+                  category: category,
+                  itemCount: SampleProductsData.productCountForCategory(
+                    category.id,
+                  ),
+                  isSelected: _selectedCategoryId == category.id,
+                  onTap: () => _toggleCategory(category.id),
+                );
+              },
+            ),
+            AppSpacing.vLg,
+            SectionHeader(
+              title: selectedCategory == null
+                  ? 'All Sample Products (${visibleProducts.length})'
+                  : 'Browse · ${selectedCategory.name} (${visibleProducts.length})',
+              actionLabel: 'Sample prices',
+            ),
+            AppSpacing.vSm,
+            for (final product in visibleProducts) ...[
               ProductCard(
                 product: product,
                 categoryLabel:
