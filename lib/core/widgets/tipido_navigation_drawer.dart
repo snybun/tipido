@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../features/auth/models/auth_user.dart';
 import '../../features/auth/services/auth_service.dart';
+import '../../features/profile/state/profile_store.dart';
+import '../../features/profile/widgets/profile_avatar.dart';
 import '../constants/app_assets.dart';
 import '../constants/app_routes.dart';
 import '../theme/app_colors.dart';
@@ -127,6 +129,7 @@ class TipidoNavigationDrawer extends StatelessWidget {
   ) async {
     final navigator = Navigator.of(context);
     final authService = AuthServiceScope.of(context);
+    final profileStore = ProfileStoreScope.maybeOf(context);
 
     navigator.pop();
 
@@ -140,6 +143,7 @@ class TipidoNavigationDrawer extends StatelessWidget {
       } catch (_) {
         // Still route to login if Firebase is not configured yet.
       }
+      profileStore?.clearOnSignOut();
       navigator.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
       return;
     }
@@ -163,6 +167,11 @@ class TipidoNavigationDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = AuthServiceScope.of(context).currentUser;
+    final profileStore = ProfileStoreScope.maybeOf(context);
+    final profile = profileStore?.resolveProfile(user);
+    final displayName =
+        profile?.fullName ?? user?.displayLabel ?? 'Tipido Guest';
+    final emailLabel = user?.email ?? 'Sample dashboard mode';
 
     return Drawer(
       width: 300,
@@ -194,23 +203,37 @@ class TipidoNavigationDrawer extends StatelessWidget {
                   style: TipidoCardStyle.raised,
                   padding: const EdgeInsets.all(AppSpacing.sm),
                   borderRadius: AppRadius.button,
+                  onTap: currentRoute == AppRoutes.profile
+                      ? null
+                      : () {
+                          final navigator = Navigator.of(context);
+                          navigator.pop();
+                          if (onNavigate != null) {
+                            onNavigate!.call(AppRoutes.profile);
+                          } else {
+                            navigator.pushReplacementNamed(AppRoutes.profile);
+                          }
+                        },
                   child: Row(
                     children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: const BoxDecoration(
-                          color: AppColors.accentPrimary,
-                          shape: BoxShape.circle,
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          _initials(user),
-                          style: AppTextStyles.labelButton.copyWith(
-                            color: AppColors.textOnAccent,
+                      if (profile != null && profile.photoSelection.hasCustomImage)
+                        ProfileAvatar(profile: profile, size: 44)
+                      else
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: const BoxDecoration(
+                            color: AppColors.accentPrimary,
+                            shape: BoxShape.circle,
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            profile?.initials ?? _initials(user),
+                            style: AppTextStyles.labelButton.copyWith(
+                              color: AppColors.textOnAccent,
+                            ),
                           ),
                         ),
-                      ),
                       AppSpacing.hSm,
                       Expanded(
                         child: Column(
@@ -218,14 +241,14 @@ class TipidoNavigationDrawer extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              user?.displayLabel ?? 'Tipido Guest',
+                              displayName,
                               style: AppTextStyles.bodyMedium,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             AppSpacing.vXxs,
                             Text(
-                              user?.email ?? 'Sample dashboard mode',
+                              emailLabel,
                               style: AppTextStyles.captionMicro,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,

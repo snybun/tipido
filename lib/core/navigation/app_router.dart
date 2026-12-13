@@ -13,11 +13,14 @@ import '../../features/favorites/screens/favorites_screen.dart';
 import '../../features/home/initial_screen.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/notifications/screens/notifications_screen.dart';
+import '../../features/profile/screens/profile_screen.dart';
+import '../../features/settings/screens/about_screen.dart';
+import '../../features/settings/screens/privacy_screen.dart';
+import '../../features/settings/screens/settings_screen.dart';
 import '../../features/settings/theme_preview_screen.dart';
 import '../../features/shopping_list/screens/shopping_list_screen.dart';
 import '../constants/app_constants.dart';
 import '../constants/app_routes.dart';
-import '../widgets/feature_placeholder_screen.dart';
 
 class AppRouter {
   AppRouter._();
@@ -102,34 +105,22 @@ class AppRouter {
       case AppRoutes.profile:
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const FeaturePlaceholderScreen(
-            title: 'Profile',
-            subtitle:
-                'Account details and personal preferences will be completed in the profile phase.',
-            route: AppRoutes.profile,
-          ),
+          builder: (_) => const ProfileScreen(),
         );
       case AppRoutes.settings:
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const FeaturePlaceholderScreen(
-            title: 'Settings',
-            subtitle:
-                'Manage Tipido app preferences, notifications, and display options.',
-            route: AppRoutes.settings,
-            showThemePreviewAction: true,
-          ),
+          builder: (_) => const SettingsScreen(),
+        );
+      case AppRoutes.privacy:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const PrivacyScreen(),
         );
       case AppRoutes.about:
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const FeaturePlaceholderScreen(
-            title: 'About Tipido',
-            subtitle:
-                'Tipido helps everyday shoppers compare prices smartly and stay within budget.',
-            route: AppRoutes.about,
-            showBrandHeader: true,
-          ),
+          builder: (_) => const AboutScreen(),
         );
       case AppRoutes.themePreview:
         return MaterialPageRoute<void>(
