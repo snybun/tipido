@@ -10,10 +10,13 @@ import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../budget/data/sample_budget_data.dart';
+import '../../budget/models/budget_models.dart';
 import '../../budget/state/budget_store.dart';
+import '../../budget/utils/budget_calculator.dart';
 import '../../home/widgets/dashboard_states.dart';
 import '../models/expense_models.dart';
 import '../utils/expense_calculator.dart';
+import '../widgets/budget_sync_card.dart';
 import '../widgets/expense_category_summary_card.dart';
 import '../widgets/expense_form_sheet.dart';
 import '../widgets/expense_history_tile.dart';
@@ -150,6 +153,18 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
           filteredExpenses,
           store.referenceDate,
         );
+        final dailyBudgetSummary = BudgetCalculator.summarizePeriod(
+          plan: store.plan,
+          expenses: expenses,
+          period: BudgetPeriod.daily,
+          referenceDate: store.referenceDate,
+        );
+        final monthlyBudgetSummary = BudgetCalculator.summarizePeriod(
+          plan: store.plan,
+          expenses: expenses,
+          period: BudgetPeriod.monthly,
+          referenceDate: store.referenceDate,
+        );
 
         return Scaffold(
           key: _scaffoldKey,
@@ -209,6 +224,14 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
                   dailyCount: metrics.dailyCount,
                   monthlyTotal: metrics.monthlyTotal,
                   monthlyCount: metrics.monthlyCount,
+                ),
+                AppSpacing.vSm,
+                BudgetSyncCard(
+                  dailySummary: dailyBudgetSummary,
+                  monthlySummary: monthlyBudgetSummary,
+                  onOpenBudget: () {
+                    Navigator.of(context).pushNamed(AppRoutes.budget);
+                  },
                 ),
                 AppSpacing.vSm,
                 ExpenseCategorySummaryCard(

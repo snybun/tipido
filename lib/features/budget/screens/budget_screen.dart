@@ -237,7 +237,10 @@ class _BudgetScreenState extends State<BudgetScreen> {
                 AppSpacing.vLg,
                 SectionHeader(
                   title: 'Recent Transactions',
-                  actionLabel: '${periodExpenses.length} in ${_selectedPeriod.label.toLowerCase()}',
+                  actionLabel: 'See all',
+                  onActionPressed: () {
+                    Navigator.of(context).pushNamed(AppRoutes.expenses);
+                  },
                 ),
                 AppSpacing.vSm,
                 RecentExpensesCard(
