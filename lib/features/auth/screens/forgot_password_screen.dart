@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/services/firebase_setup.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -9,7 +10,9 @@ import '../../../core/widgets/tipido_card.dart';
 import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../../core/widgets/tipido_text_field.dart';
+import '../services/auth_service.dart';
 import '../utils/auth_validators.dart';
+import '../widgets/auth_message_banner.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -21,6 +24,9 @@ class ForgotPasswordScreen extends StatefulWidget {
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _emailController = TextEditingController();
   String? _emailError;
+  String? _formError;
+  String? _successMessage;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -32,18 +38,55 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final emailError = AuthValidators.validateEmail(_emailController.text);
     setState(() {
       _emailError = emailError;
+      _formError = null;
+      _successMessage = null;
     });
     return emailError == null;
   }
 
-  void _handleSubmit() {
-    if (!_validateInputs()) {
+  Future<void> _handleSubmit() async {
+    if (_isLoading || !_validateInputs()) {
       return;
+    }
+
+    setState(() => _isLoading = true);
+    final email = _emailController.text.trim();
+    final authService = AuthServiceScope.of(context);
+
+    try {
+      await authService.sendPasswordResetEmail(email: email);
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _successMessage =
+            'Password reset link sent to $email. Check your inbox or spam folder.';
+      });
+    } on AuthException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _formError = error.message;
+      });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _formError = 'Unable to send reset email right now. Please try again.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final authService = AuthServiceScope.of(context);
+
     return Scaffold(
       backgroundColor: AppColors.bgPrimary,
       body: SafeArea(
@@ -60,7 +103,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       Icons.arrow_back_ios_new_rounded,
                       size: 18,
                     ),
-                    onPressed: () => Navigator.of(context).maybePop(),
+                    onPressed: _isLoading
+                        ? null
+                        : () => Navigator.of(context).maybePop(),
                   ),
                   AppSpacing.hSm,
                   const TipidoBrandMark(
@@ -81,17 +126,39 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   color: AppColors.textSecondary,
                 ),
               ),
+              if (!authService.isConfigured) ...[
+                AppSpacing.vMd,
+                const AuthMessageBanner(
+                  message: FirebaseSetup.missingConfigHint,
+                  type: AuthMessageType.warning,
+                ),
+              ],
               AppSpacing.vXl,
               TipidoCard(
                 style: TipidoCardStyle.raised,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (_formError != null) ...[
+                      AuthMessageBanner(
+                        message: _formError!,
+                        type: AuthMessageType.error,
+                      ),
+                      AppSpacing.vMd,
+                    ],
+                    if (_successMessage != null) ...[
+                      AuthMessageBanner(
+                        message: _successMessage!,
+                        type: AuthMessageType.success,
+                      ),
+                      AppSpacing.vMd,
+                    ],
                     TipidoTextField(
                       controller: _emailController,
                       label: 'Email',
                       hintText: 'name@example.com',
                       errorText: _emailError,
+                      enabled: !_isLoading,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.done,
                       prefixIcon: const Icon(
@@ -100,8 +167,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         color: AppColors.textSecondary,
                       ),
                       onChanged: (_) {
-                        if (_emailError != null) {
-                          setState(() => _emailError = null);
+                        if (_emailError != null ||
+                            _formError != null ||
+                            _successMessage != null) {
+                          setState(() {
+                            _emailError = null;
+                            _formError = null;
+                            _successMessage = null;
+                          });
                         }
                       },
                       onSubmitted: (_) => _handleSubmit(),
@@ -109,6 +182,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     AppSpacing.vLg,
                     TipidoPrimaryButton(
                       label: 'Send Reset Link',
+                      isLoading: _isLoading,
                       onPressed: _handleSubmit,
                     ),
                   ],
@@ -118,7 +192,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               Center(
                 child: TipidoGhostButton(
                   label: 'Back to Log In',
-                  onPressed: () => Navigator.of(context).maybePop(),
+                  onPressed: _isLoading
+                      ? null
+                      : () => Navigator.of(context).maybePop(),
                 ),
               ),
             ],
