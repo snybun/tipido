@@ -15,6 +15,7 @@ import '../models/budget_models.dart';
 import '../state/budget_store.dart';
 import '../utils/budget_calculator.dart';
 import '../widgets/add_expense_sheet.dart';
+import '../widgets/budget_editor_sheet.dart';
 import '../widgets/budget_overview_card.dart';
 import '../widgets/budget_summary_card.dart';
 import '../widgets/period_selector_bar.dart';
@@ -62,6 +63,17 @@ class _BudgetScreenState extends State<BudgetScreen> {
       return scoped;
     }
     return _localStore ??= BudgetStore();
+  }
+
+  Future<void> _openEditBudgets(BudgetStore store) async {
+    final updated = await showBudgetEditorSheet(
+      context,
+      currentPlan: store.plan,
+    );
+    if (updated == null) {
+      return;
+    }
+    store.updatePlan(updated);
   }
 
   Future<void> _openAddExpense(BudgetStore store) async {
@@ -163,7 +175,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                         size: 20,
                         color: AppColors.textPrimary,
                       ),
-                      onPressed: () {},
+                      onPressed: () => _openEditBudgets(store),
                     ),
                   ],
                 ),
@@ -178,6 +190,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                 BudgetOverviewCard(
                   summary: summary,
                   progressSection: SpendingProgressBar(summary: summary),
+                  onEditBudget: () => _openEditBudgets(store),
                 ),
                 AppSpacing.vMd,
                 SpendingHistoryCard(
