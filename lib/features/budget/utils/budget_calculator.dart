@@ -224,4 +224,53 @@ class BudgetCalculator {
         return buildMonthlyHistoryBars(expenses, referenceDate);
     }
   }
+
+  static double calculateTotalSpending(List<BudgetExpense> expenses) {
+    return expenses.fold<double>(
+      0,
+      (sum, item) => item.amount > 0 ? sum + item.amount : sum,
+    );
+  }
+
+  static double calculateTotalSpendingForPeriod(
+    List<BudgetExpense> expenses,
+    BudgetPeriod period,
+    DateTime referenceDate,
+  ) {
+    final matching = filterExpensesForPeriod(expenses, period, referenceDate);
+    return calculateTotalSpending(matching);
+  }
+
+  static List<CategorySpend> calculateCategoryBreakdown(
+    List<BudgetExpense> periodExpenses,
+  ) {
+    final total = calculateTotalSpending(periodExpenses);
+    if (total <= 0) {
+      return const [];
+    }
+
+    final amounts = <ExpenseCategory, double>{};
+    final counts = <ExpenseCategory, int>{};
+
+    for (final expense in periodExpenses) {
+      if (expense.amount <= 0) {
+        continue;
+      }
+      amounts[expense.category] =
+          (amounts[expense.category] ?? 0) + expense.amount;
+      counts[expense.category] = (counts[expense.category] ?? 0) + 1;
+    }
+
+    final items = amounts.entries.map((entry) {
+      return CategorySpend(
+        category: entry.key,
+        amount: entry.value,
+        shareRatio: (entry.value / total).clamp(0.0, 1.0),
+        transactionCount: counts[entry.key] ?? 0,
+      );
+    }).toList()
+      ..sort((a, b) => b.amount.compareTo(a.amount));
+
+    return items;
+  }
 }
