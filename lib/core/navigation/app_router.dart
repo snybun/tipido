@@ -13,6 +13,7 @@ import '../../features/favorites/screens/favorites_screen.dart';
 import '../../features/home/initial_screen.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/notifications/screens/notifications_screen.dart';
+import '../../features/profile/screens/profile_screen.dart';
 import '../../features/settings/theme_preview_screen.dart';
 import '../../features/shopping_list/screens/shopping_list_screen.dart';
 import '../constants/app_constants.dart';
@@ -102,12 +103,7 @@ class AppRouter {
       case AppRoutes.profile:
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const FeaturePlaceholderScreen(
-            title: 'Profile',
-            subtitle:
-                'Account details and personal preferences will be completed in the profile phase.',
-            route: AppRoutes.profile,
-          ),
+          builder: (_) => const ProfileScreen(),
         );
       case AppRoutes.settings:
         return MaterialPageRoute<void>(
