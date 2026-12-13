@@ -13,9 +13,8 @@ class NotificationStore extends ChangeNotifier {
     List<AppNotification>? initialNotifications,
     NotificationPreferences? initialPreferences,
     DateTime? referenceDate,
-    NotificationDataService? dataService,
+    this.dataService,
   })  : _referenceDate = referenceDate ?? DateTime.now(),
-        _dataService = dataService,
         _preferences = initialPreferences ?? const NotificationPreferences(),
         _notifications = List<AppNotification>.from(
           initialNotifications ??
@@ -37,7 +36,7 @@ class NotificationStore extends ChangeNotifier {
         );
 
   final DateTime _referenceDate;
-  final NotificationDataService? _dataService;
+  final NotificationDataService? dataService;
   NotificationPreferences _preferences;
   final List<AppNotification> _notifications;
   final Set<String> _dismissedKeys = {};
@@ -52,7 +51,7 @@ class NotificationStore extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   Future<void> loadFromCloud(String uid) async {
-    final service = _dataService;
+    final service = dataService;
     if (service == null || !service.isAvailable) {
       return;
     }
@@ -92,7 +91,7 @@ class NotificationStore extends ChangeNotifier {
   }
 
   void _syncNotificationIfConnected(AppNotification notification) {
-    final service = _dataService;
+    final service = dataService;
     final uid = _activeUid;
     if (service == null || !service.isAvailable || uid == null || uid.isEmpty) {
       return;
@@ -108,7 +107,7 @@ class NotificationStore extends ChangeNotifier {
   }
 
   void _syncReadStatusIfConnected(String dedupeKey, bool isRead) {
-    final service = _dataService;
+    final service = dataService;
     final uid = _activeUid;
     if (service == null || !service.isAvailable || uid == null || uid.isEmpty) {
       return;
@@ -124,7 +123,7 @@ class NotificationStore extends ChangeNotifier {
   }
 
   void _deleteNotificationIfConnected(String dedupeKey) {
-    final service = _dataService;
+    final service = dataService;
     final uid = _activeUid;
     if (service == null || !service.isAvailable || uid == null || uid.isEmpty) {
       return;

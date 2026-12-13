@@ -11,12 +11,10 @@ class BudgetStore extends ChangeNotifier {
     BudgetPlan? initialPlan,
     List<BudgetExpense>? initialExpenses,
     DateTime? referenceDate,
-    BudgetDataService? budgetDataService,
-    ExpenseDataService? expenseDataService,
+    this.budgetDataService,
+    this.expenseDataService,
   })  : _referenceDate = _dateOnly(referenceDate ?? DateTime.now()),
         _plan = initialPlan ?? SampleBudgetData.defaultPlan,
-        _budgetDataService = budgetDataService,
-        _expenseDataService = expenseDataService,
         _expenses = List<BudgetExpense>.from(
           initialExpenses ??
               SampleBudgetData.initialExpenses(referenceDate ?? DateTime.now()),
@@ -26,8 +24,8 @@ class BudgetStore extends ChangeNotifier {
       DateTime(date.year, date.month, date.day);
 
   final DateTime _referenceDate;
-  final BudgetDataService? _budgetDataService;
-  final ExpenseDataService? _expenseDataService;
+  final BudgetDataService? budgetDataService;
+  final ExpenseDataService? expenseDataService;
   BudgetPlan _plan;
   final List<BudgetExpense> _expenses;
   int _expenseCounter = 1;
@@ -53,8 +51,8 @@ class BudgetStore extends ChangeNotifier {
   }
 
   Future<void> loadBudgetFromCloud(String uid) async {
-    final budgetService = _budgetDataService;
-    final expenseService = _expenseDataService;
+    final budgetService = budgetDataService;
+    final expenseService = expenseDataService;
     final canFetchBudget = budgetService != null && budgetService.isAvailable;
     final canFetchExpenses =
         expenseService != null && expenseService.isAvailable;
@@ -102,7 +100,7 @@ class BudgetStore extends ChangeNotifier {
   }
 
   void _persistPlanIfConnected() {
-    final service = _budgetDataService;
+    final service = budgetDataService;
     final uid = _activeUid;
     if (service == null || !service.isAvailable || uid == null || uid.isEmpty) {
       return;
@@ -181,7 +179,7 @@ class BudgetStore extends ChangeNotifier {
   }
 
   void _persistExpenseIfConnected(BudgetExpense expense) {
-    final service = _expenseDataService;
+    final service = expenseDataService;
     final uid = _activeUid;
     if (service == null || !service.isAvailable || uid == null || uid.isEmpty) {
       return;
@@ -230,7 +228,7 @@ class BudgetStore extends ChangeNotifier {
     _expenses.removeWhere((item) => item.id == id);
     if (_expenses.length != before) {
       notifyListeners();
-      final service = _expenseDataService;
+      final service = expenseDataService;
       final uid = _activeUid;
       if (service != null && service.isAvailable && uid != null && uid.isNotEmpty) {
         service.deleteExpense(uid: uid, expenseId: id).catchError((Object error) {

@@ -12,13 +12,12 @@ import '../utils/shopping_price_resolver.dart';
 class ShoppingListStore extends ChangeNotifier {
   ShoppingListStore({
     List<ShoppingListItem>? initialItems,
-    ShoppingListDataService? dataService,
-  })  : _dataService = dataService,
-        _items = List<ShoppingListItem>.from(
+    this.dataService,
+  }) : _items = List<ShoppingListItem>.from(
           initialItems ?? SampleShoppingListData.initialItems(),
         );
 
-  final ShoppingListDataService? _dataService;
+  final ShoppingListDataService? dataService;
   final List<ShoppingListItem> _items;
   int _customCounter = 1;
   String? _activeUid;
@@ -31,7 +30,7 @@ class ShoppingListStore extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   Future<void> loadFromCloud(String uid) async {
-    final service = _dataService;
+    final service = dataService;
     if (service == null || !service.isAvailable) {
       return;
     }
@@ -65,7 +64,7 @@ class ShoppingListStore extends ChangeNotifier {
   }
 
   void _syncItemIfConnected(ShoppingListItem item) {
-    final service = _dataService;
+    final service = dataService;
     final uid = _activeUid;
     if (service == null || !service.isAvailable || uid == null || uid.isEmpty) {
       return;
@@ -79,7 +78,7 @@ class ShoppingListStore extends ChangeNotifier {
   }
 
   void _deleteItemIfConnected(String itemId) {
-    final service = _dataService;
+    final service = dataService;
     final uid = _activeUid;
     if (service == null || !service.isAvailable || uid == null || uid.isEmpty) {
       return;

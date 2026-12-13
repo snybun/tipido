@@ -10,13 +10,12 @@ import '../services/favorites_data_service.dart';
 class FavoritesStore extends ChangeNotifier {
   FavoritesStore({
     List<FavoriteProduct>? initialFavorites,
-    FavoritesDataService? dataService,
-  })  : _dataService = dataService,
-        _items = List<FavoriteProduct>.from(
+    this.dataService,
+  }) : _items = List<FavoriteProduct>.from(
           initialFavorites ?? SampleFavoritesData.initialFavorites(),
         );
 
-  final FavoritesDataService? _dataService;
+  final FavoritesDataService? dataService;
   final List<FavoriteProduct> _items;
   String? _activeUid;
   bool _isLoading = false;
@@ -28,7 +27,7 @@ class FavoritesStore extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   Future<void> loadFromCloud(String uid) async {
-    final service = _dataService;
+    final service = dataService;
     if (service == null || !service.isAvailable) {
       return;
     }
@@ -62,7 +61,7 @@ class FavoritesStore extends ChangeNotifier {
   }
 
   void _saveFavoriteIfConnected(FavoriteProduct item) {
-    final service = _dataService;
+    final service = dataService;
     final uid = _activeUid;
     if (service == null || !service.isAvailable || uid == null || uid.isEmpty) {
       return;
@@ -76,7 +75,7 @@ class FavoritesStore extends ChangeNotifier {
   }
 
   void _removeFavoriteIfConnected(String productId) {
-    final service = _dataService;
+    final service = dataService;
     final uid = _activeUid;
     if (service == null || !service.isAvailable || uid == null || uid.isEmpty) {
       return;

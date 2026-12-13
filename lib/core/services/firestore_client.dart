@@ -82,12 +82,12 @@ abstract class FirestoreClient {
 }
 
 class CloudFirestoreClient implements FirestoreClient {
-  CloudFirestoreClient({FirebaseFirestore? firestore}) : _firestore = firestore;
+  CloudFirestoreClient({this.firestore});
 
-  final FirebaseFirestore? _firestore;
+  final FirebaseFirestore? firestore;
 
   @override
-  bool get isAvailable => _firestore != null || FirebaseSetup.isFirestoreAvailable;
+  bool get isAvailable => firestore != null || FirebaseSetup.isFirestoreAvailable;
 
   FirebaseFirestore _requireFirestore() {
     if (!isAvailable) {
@@ -96,7 +96,7 @@ class CloudFirestoreClient implements FirestoreClient {
         message: FirebaseSetup.missingConfigHint,
       );
     }
-    return _firestore ?? FirebaseFirestore.instance;
+    return firestore ?? FirebaseFirestore.instance;
   }
 
   FirestoreFailure _wrapError(Object error) {

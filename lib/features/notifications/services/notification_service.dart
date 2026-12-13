@@ -54,6 +54,9 @@ class LocalNotificationService implements NotificationService {
       _pushInitialized =
           settings.authorizationStatus == AuthorizationStatus.authorized ||
               settings.authorizationStatus == AuthorizationStatus.provisional;
+      if (_pushInitialized) {
+        await FirebaseMessaging.instance.register();
+      }
       return _pushInitialized;
     } catch (_) {
       _pushInitialized = false;
@@ -67,7 +70,10 @@ class LocalNotificationService implements NotificationService {
       return null;
     }
     try {
-      return await FirebaseMessaging.instance.getToken();
+      await FirebaseMessaging.instance.register();
+      return await FirebaseMessaging.instance.onRegistered.first.timeout(
+        const Duration(seconds: 5),
+      );
     } catch (_) {
       return null;
     }

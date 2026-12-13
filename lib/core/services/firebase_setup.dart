@@ -16,8 +16,7 @@ class FirebaseSetup {
 
   static const String missingConfigHint =
       'Firebase is not configured yet. Add android/app/google-services.json '
-      'and lib/firebase_options.dart (using flutterfire configure) to connect '
-      'Firebase Authentication, Cloud Firestore, and Firebase Storage.';
+      'and lib/firebase_options.dart to connect Auth, Firestore, and Storage.';
 
   static Future<bool> tryInitialize({FirebaseOptions? options}) async {
     if (Firebase.apps.isNotEmpty) {

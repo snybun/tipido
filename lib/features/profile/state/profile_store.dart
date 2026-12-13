@@ -12,13 +12,12 @@ import '../services/user_data_service.dart';
 class ProfileStore extends ChangeNotifier {
   ProfileStore({
     AppPreferences? initialPreferences,
-    UserDataService? userDataService,
-  })  : _preferences = initialPreferences ?? const AppPreferences(),
-        _userDataService = userDataService;
+    this.userDataService,
+  }) : _preferences = initialPreferences ?? const AppPreferences();
 
   static const String _guestKey = '__guest__';
 
-  final UserDataService? _userDataService;
+  final UserDataService? userDataService;
   final Map<String, String> _fullNameOverrides = {};
   final Map<String, ProfileImageSelection> _photoOverrides = {};
   final Map<String, String> _syncStatusByAccount = {};
@@ -31,7 +30,7 @@ class ProfileStore extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   Future<void> syncFromCloud(AuthUser user) async {
-    final service = _userDataService;
+    final service = userDataService;
     if (service == null || !service.isAvailable) {
       return;
     }
@@ -116,7 +115,7 @@ class ProfileStore extends ChangeNotifier {
   void updatePreferences(AppPreferences updated, {String? uid}) {
     _preferences = updated;
     notifyListeners();
-    final service = _userDataService;
+    final service = userDataService;
     if (service != null && service.isAvailable && uid != null && uid.isNotEmpty) {
       service.updatePreferences(uid: uid, preferences: updated).catchError((_) {});
     }

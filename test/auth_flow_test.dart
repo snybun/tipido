@@ -156,6 +156,8 @@ void main() {
 
     await tester.enterText(find.byType(TextField).at(0), 'alex@example.com');
     await tester.enterText(find.byType(TextField).at(1), 'secret123');
+    await tester.ensureVisible(find.text('Log In'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Log In'));
     await tester.pumpAndSettle();
 
