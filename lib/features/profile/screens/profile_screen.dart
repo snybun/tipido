@@ -13,7 +13,9 @@ import '../../../core/widgets/tipido_icon.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../auth/services/auth_service.dart';
+import '../models/profile_models.dart';
 import '../state/profile_store.dart';
+import '../widgets/edit_profile_sheet.dart';
 import '../widgets/profile_avatar.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -47,6 +49,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
       return scoped;
     }
     return _localStore ??= ProfileStore();
+  }
+
+  Future<void> _openEditProfile(
+    ProfileStore profileStore,
+    UserProfile profile,
+  ) async {
+    final updatedName = await showEditProfileSheet(
+      context,
+      profile: profile,
+    );
+    if (updatedName == null || !mounted) {
+      return;
+    }
+    profileStore.updateFullName(
+      uid: profile.uid,
+      fullName: updatedName,
+    );
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text('Updated display name to $updatedName')),
+      );
   }
 
   @override
@@ -162,6 +186,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             fontWeight: AppFontWeights.semiBold,
                           ),
                         ),
+                      ),
+                      AppSpacing.vMd,
+                      TipidoSecondaryButton(
+                        label: 'Edit Profile',
+                        onPressed: () => _openEditProfile(profileStore, profile),
                       ),
                     ],
                   ),
