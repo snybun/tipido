@@ -1,20 +1,94 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/services/firestore_client.dart';
 import '../../compare/models/comparison_models.dart';
 import '../../explore/models/product.dart';
 import '../data/sample_favorites_data.dart';
 import '../models/favorite_product.dart';
+import '../services/favorites_data_service.dart';
 
 class FavoritesStore extends ChangeNotifier {
   FavoritesStore({
     List<FavoriteProduct>? initialFavorites,
+    this.dataService,
   }) : _items = List<FavoriteProduct>.from(
           initialFavorites ?? SampleFavoritesData.initialFavorites(),
         );
 
+  final FavoritesDataService? dataService;
   final List<FavoriteProduct> _items;
+  String? _activeUid;
+  bool _isLoading = false;
+  String? _errorMessage;
 
   List<FavoriteProduct> get items => List.unmodifiable(_items);
+  String? get activeUid => _activeUid;
+  bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
+
+  Future<void> loadFromCloud(String uid) async {
+    final service = dataService;
+    if (service == null || !service.isAvailable) {
+      return;
+    }
+    _activeUid = uid.trim();
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final remote = await service.fetchFavorites(_activeUid!);
+      if (remote.isNotEmpty) {
+        _items
+          ..clear()
+          ..addAll(remote);
+      }
+    } on FirestoreFailure catch (error) {
+      _errorMessage = error.message;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void clearOnSignOut() {
+    _activeUid = null;
+    _errorMessage = null;
+    _items
+      ..clear()
+      ..addAll(SampleFavoritesData.initialFavorites());
+    notifyListeners();
+  }
+
+  void _saveFavoriteIfConnected(FavoriteProduct item) {
+    final service = dataService;
+    final uid = _activeUid;
+    if (service == null || !service.isAvailable || uid == null || uid.isEmpty) {
+      return;
+    }
+    service.saveFavorite(uid: uid, item: item).catchError((Object error) {
+      if (error is FirestoreFailure) {
+        _errorMessage = error.message;
+        notifyListeners();
+      }
+    });
+  }
+
+  void _removeFavoriteIfConnected(String productId) {
+    final service = dataService;
+    final uid = _activeUid;
+    if (service == null || !service.isAvailable || uid == null || uid.isEmpty) {
+      return;
+    }
+    service
+        .removeFavorite(uid: uid, productId: productId)
+        .catchError((Object error) {
+      if (error is FirestoreFailure) {
+        _errorMessage = error.message;
+        notifyListeners();
+      }
+    });
+  }
 
   int get count => _items.length;
 
@@ -78,8 +152,10 @@ class FavoritesStore extends ChangeNotifier {
       removeFavorite(product.id);
       return false;
     }
-    _items.insert(0, SampleFavoritesData.fromProduct(product));
+    final favorite = SampleFavoritesData.fromProduct(product);
+    _items.insert(0, favorite);
     notifyListeners();
+    _saveFavoriteIfConnected(favorite);
     return true;
   }
 
@@ -88,8 +164,10 @@ class FavoritesStore extends ChangeNotifier {
       removeFavorite(product.id);
       return false;
     }
-    _items.insert(0, SampleFavoritesData.fromComparable(product));
+    final favorite = SampleFavoritesData.fromComparable(product);
+    _items.insert(0, favorite);
     notifyListeners();
+    _saveFavoriteIfConnected(favorite);
     return true;
   }
 
@@ -98,6 +176,7 @@ class FavoritesStore extends ChangeNotifier {
     _items.removeWhere((item) => item.productId == productId);
     if (_items.length != before) {
       notifyListeners();
+      _removeFavoriteIfConnected(productId);
     }
   }
 
@@ -107,6 +186,7 @@ class FavoritesStore extends ChangeNotifier {
     }
     _items.insert(0, item);
     notifyListeners();
+    _saveFavoriteIfConnected(item);
   }
 }
 

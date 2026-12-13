@@ -3,12 +3,20 @@ import 'package:material_ui/material_ui.dart';
 import 'core/constants/app_constants.dart';
 import 'core/constants/app_routes.dart';
 import 'core/navigation/app_router.dart';
+import 'core/services/firebase_sync_coordinator.dart';
+import 'core/services/firestore_client.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/services/auth_service.dart';
+import 'features/budget/services/budget_data_service.dart';
 import 'features/budget/state/budget_store.dart';
+import 'features/expenses/services/expense_data_service.dart';
+import 'features/favorites/services/favorites_data_service.dart';
 import 'features/favorites/state/favorites_store.dart';
+import 'features/notifications/services/notification_data_service.dart';
 import 'features/notifications/state/notification_store.dart';
+import 'features/profile/services/user_data_service.dart';
 import 'features/profile/state/profile_store.dart';
+import 'features/shopping_list/services/shopping_list_data_service.dart';
 import 'features/shopping_list/state/shopping_list_store.dart';
 
 class TipidoApp extends StatelessWidget {
@@ -23,14 +31,58 @@ class TipidoApp extends StatelessWidget {
     this.initialRoute = AppRoutes.initial,
   });
 
+  static final FirestoreClient _defaultFirestoreClient = CloudFirestoreClient();
   static final AuthService _defaultAuthService = FirebaseAuthService();
-  static final BudgetStore _defaultBudgetStore = BudgetStore();
-  static final ShoppingListStore _defaultShoppingListStore =
-      ShoppingListStore();
-  static final FavoritesStore _defaultFavoritesStore = FavoritesStore();
-  static final NotificationStore _defaultNotificationStore =
-      NotificationStore();
-  static final ProfileStore _defaultProfileStore = ProfileStore();
+  static final ProfileStore _defaultProfileStore = ProfileStore(
+    userDataService: UserDataService(client: _defaultFirestoreClient),
+  );
+  static final BudgetStore _defaultBudgetStore = BudgetStore(
+    budgetDataService: BudgetDataService(client: _defaultFirestoreClient),
+    expenseDataService: ExpenseDataService(client: _defaultFirestoreClient),
+  );
+  static final ShoppingListStore _defaultShoppingListStore = ShoppingListStore(
+    dataService: ShoppingListDataService(client: _defaultFirestoreClient),
+  );
+  static final FavoritesStore _defaultFavoritesStore = FavoritesStore(
+    dataService: FavoritesDataService(client: _defaultFirestoreClient),
+  );
+  static final NotificationStore _defaultNotificationStore = NotificationStore(
+    dataService: NotificationDataService(client: _defaultFirestoreClient),
+  );
+  static final TipidoFirebaseSyncCoordinator _defaultSyncCoordinator =
+      TipidoFirebaseSyncCoordinator(firestoreClient: _defaultFirestoreClient);
+
+  /// Syncs all private UID-scoped stores for the authenticated user.
+  static Future<void> syncAuthenticatedUser({
+    required AuthService authService,
+    required ProfileStore profileStore,
+    required BudgetStore budgetStore,
+    required ShoppingListStore shoppingListStore,
+    required FavoritesStore favoritesStore,
+    required NotificationStore notificationStore,
+  }) async {
+    final user = authService.currentUser;
+    await _defaultSyncCoordinator.syncForUser(
+      user,
+      onSignedInSync: (signedInUser) async {
+        final uid = signedInUser.uid;
+        await Future.wait([
+          profileStore.syncFromCloud(signedInUser),
+          budgetStore.loadBudgetFromCloud(uid),
+          shoppingListStore.loadFromCloud(uid),
+          favoritesStore.loadFromCloud(uid),
+          notificationStore.loadFromCloud(uid),
+        ]);
+      },
+      onSignedOutCleanup: () {
+        profileStore.clearOnSignOut();
+        budgetStore.clearOnSignOut();
+        shoppingListStore.clearOnSignOut();
+        favoritesStore.clearOnSignOut();
+        notificationStore.clearOnSignOut();
+      },
+    );
+  }
 
   final AuthService? authService;
   final BudgetStore? budgetStore;
