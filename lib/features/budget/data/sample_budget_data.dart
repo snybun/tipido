@@ -1,3 +1,4 @@
+import '../../../core/utils/currency_formatter.dart';
 import '../models/budget_models.dart';
 
 /// Temporary sample budget plan and expense history for Phase 07.
@@ -148,30 +149,11 @@ class SampleBudgetData {
     return expenses;
   }
 
-  static String formatPeso(double amount) {
-    final isNegative = amount < 0;
-    final whole = amount.abs().round().toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < whole.length; i++) {
-      final remaining = whole.length - i;
-      if (i > 0 && remaining % 3 == 0) {
-        buffer.write(',');
-      }
-      buffer.write(whole[i]);
-    }
-    return isNegative ? '-₱$buffer' : '₱$buffer';
-  }
+  static String formatPeso(double amount) =>
+      CurrencyFormatter.formatPeso(amount);
 
-  static String formatCompactPeso(double amount) {
-    if (amount >= 1000) {
-      final thousands = amount / 1000;
-      final formatted = thousands == thousands.roundToDouble()
-          ? thousands.toStringAsFixed(0)
-          : thousands.toStringAsFixed(1);
-      return '${formatted}k';
-    }
-    return amount.round().toString();
-  }
+  static String formatCompactPeso(double amount) =>
+      CurrencyFormatter.formatCompactPeso(amount);
 
   static const _monthNames = [
     'Jan',

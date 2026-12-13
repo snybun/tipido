@@ -1,3 +1,4 @@
+import '../../../core/utils/currency_formatter.dart';
 import '../../compare/data/sample_comparison_data.dart';
 import '../models/shopping_list_models.dart';
 import '../utils/shopping_price_resolver.dart';
@@ -41,19 +42,8 @@ class SampleShoppingListData {
     return items;
   }
 
-  static String formatPeso(double amount) {
-    final isNegative = amount < 0;
-    final whole = amount.abs().round().toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < whole.length; i++) {
-      final remaining = whole.length - i;
-      if (i > 0 && remaining % 3 == 0) {
-        buffer.write(',');
-      }
-      buffer.write(whole[i]);
-    }
-    return isNegative ? '-₱$buffer' : '₱$buffer';
-  }
+  static String formatPeso(double amount) =>
+      CurrencyFormatter.formatPeso(amount);
 
   static String? get sampleDisclaimer =>
       'Estimated costs use the lowest valid sample comparison price when available — prices are not real-time.';
