@@ -107,6 +107,21 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
     }
   }
 
+  void _deleteExpense(BudgetStore store, BudgetExpense expense) {
+    store.removeExpense(expense.id);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Deleted ${expense.title}'),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () => store.restoreExpense(expense),
+          ),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final store = _resolveStore(context);
@@ -207,6 +222,21 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
                         Text(
                           '-${SampleBudgetData.formatPeso(expense.amount)}',
                           style: AppTextStyles.labelButton,
+                        ),
+                        IconButton(
+                          tooltip: 'Delete ${expense.title}',
+                          onPressed: () => _deleteExpense(store, expense),
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 28,
+                            minHeight: 28,
+                          ),
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            size: 18,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ],
                     ),

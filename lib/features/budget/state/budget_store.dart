@@ -122,6 +122,14 @@ class BudgetStore extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  void restoreExpense(BudgetExpense expense) {
+    if (_expenses.any((item) => item.id == expense.id)) {
+      return;
+    }
+    _expenses.insert(0, expense);
+    notifyListeners();
+  }
 }
 
 class BudgetStoreScope extends InheritedNotifier<BudgetStore> {
