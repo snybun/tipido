@@ -57,14 +57,12 @@ class _CompareScreenState extends State<CompareScreen> {
     super.dispose();
   }
 
-  bool get _isCurrentSaved => _savedProductIds.contains(_selectedProduct.id);
-
-  void _toggleSaved() {
+  void _toggleSaved(String productId) {
     setState(() {
-      if (_savedProductIds.contains(_selectedProduct.id)) {
-        _savedProductIds.remove(_selectedProduct.id);
+      if (_savedProductIds.contains(productId)) {
+        _savedProductIds.remove(productId);
       } else {
-        _savedProductIds.add(_selectedProduct.id);
+        _savedProductIds.add(productId);
       }
     });
   }
@@ -154,16 +152,21 @@ class _CompareScreenState extends State<CompareScreen> {
                   ),
                 ),
                 TipidoIconButton(
-                  tooltip:
-                      _isCurrentSaved ? 'Remove from saved' : 'Save product',
+                  tooltip: activeProduct != null &&
+                          _savedProductIds.contains(activeProduct.id)
+                      ? 'Remove from saved'
+                      : 'Save product',
                   icon: TipidoIcon(
                     AppAssets.iconSaved,
                     size: 20,
-                    color: _isCurrentSaved
+                    color: activeProduct != null &&
+                            _savedProductIds.contains(activeProduct.id)
                         ? AppColors.accentPrimary
                         : AppColors.textPrimary,
                   ),
-                  onPressed: activeProduct == null ? null : _toggleSaved,
+                  onPressed: activeProduct == null
+                      ? null
+                      : () => _toggleSaved(activeProduct.id),
                 ),
               ],
             ),
@@ -272,7 +275,7 @@ class _CompareScreenState extends State<CompareScreen> {
               ComparisonProductCard(
                 product: activeProduct,
                 isSaved: _savedProductIds.contains(activeProduct.id),
-                onToggleSave: _toggleSaved,
+                onToggleSave: () => _toggleSaved(activeProduct.id),
                 lowestPrice: lowestPrice,
                 highestPrice: highestPrice,
                 potentialSavings: potentialSavings,
@@ -339,6 +342,12 @@ class _CompareScreenState extends State<CompareScreen> {
                   ),
                   AppSpacing.vSm,
                 ],
+              AppSpacing.vMd,
+              const Text(
+                'Sample store prices are shown for comparison preview — prices are not real-time.',
+                style: AppTextStyles.captionMicro,
+                textAlign: TextAlign.center,
+              ),
             ],
           ],
         ),
