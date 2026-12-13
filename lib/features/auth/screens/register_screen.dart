@@ -28,6 +28,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String? _fullNameError;
   String? _emailError;
   String? _passwordError;
+  String? _confirmPasswordError;
 
   @override
   void dispose() {
@@ -46,16 +47,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final passwordError = AuthValidators.validatePassword(
       _passwordController.text,
     );
+    final confirmPasswordError = AuthValidators.validateConfirmPassword(
+      _confirmPasswordController.text,
+      _passwordController.text,
+    );
 
     setState(() {
       _fullNameError = fullNameError;
       _emailError = emailError;
       _passwordError = passwordError;
+      _confirmPasswordError = confirmPasswordError;
     });
 
     return fullNameError == null &&
         emailError == null &&
-        passwordError == null;
+        passwordError == null &&
+        confirmPasswordError == null;
   }
 
   void _handleSubmit() {
@@ -154,8 +161,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       errorText: _passwordError,
                       textInputAction: TextInputAction.next,
                       onChanged: (_) {
-                        if (_passwordError != null) {
-                          setState(() => _passwordError = null);
+                        if (_passwordError != null ||
+                            _confirmPasswordError != null) {
+                          setState(() {
+                            _passwordError = null;
+                            _confirmPasswordError = null;
+                          });
                         }
                       },
                     ),
@@ -164,7 +175,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       controller: _confirmPasswordController,
                       label: 'Confirm Password',
                       hintText: 'Re-enter your password',
+                      errorText: _confirmPasswordError,
                       textInputAction: TextInputAction.done,
+                      onChanged: (_) {
+                        if (_confirmPasswordError != null) {
+                          setState(() => _confirmPasswordError = null);
+                        }
+                      },
                       onSubmitted: (_) => _handleSubmit(),
                     ),
                     AppSpacing.vLg,

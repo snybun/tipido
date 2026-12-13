@@ -44,4 +44,15 @@ class AuthValidators {
     }
     return null;
   }
+
+  static String? validateConfirmPassword(String? value, String password) {
+    final raw = value ?? '';
+    if (raw.isEmpty) {
+      return 'Please confirm your password.';
+    }
+    if (raw != password) {
+      return 'Passwords do not match.';
+    }
+    return null;
+  }
 }
