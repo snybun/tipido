@@ -86,12 +86,49 @@ class BudgetStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool updateExpense({
+    required String id,
+    required String title,
+    required double amount,
+    required ExpenseCategory category,
+    required DateTime date,
+    String? note,
+  }) {
+    final trimmed = title.trim();
+    if (trimmed.isEmpty || amount <= 0) {
+      return false;
+    }
+    final index = _expenses.indexWhere((item) => item.id == id);
+    if (index == -1) {
+      return false;
+    }
+    final trimmedNote = note?.trim();
+    _expenses[index] = _expenses[index].copyWith(
+      title: trimmed,
+      amount: amount,
+      category: category,
+      date: _dateOnly(date),
+      note: trimmedNote == null || trimmedNote.isEmpty ? null : trimmedNote,
+      clearNote: trimmedNote == null || trimmedNote.isEmpty,
+    );
+    notifyListeners();
+    return true;
+  }
+
   void removeExpense(String id) {
     final before = _expenses.length;
     _expenses.removeWhere((item) => item.id == id);
     if (_expenses.length != before) {
       notifyListeners();
     }
+  }
+
+  void restoreExpense(BudgetExpense expense) {
+    if (_expenses.any((item) => item.id == expense.id)) {
+      return;
+    }
+    _expenses.insert(0, expense);
+    notifyListeners();
   }
 }
 

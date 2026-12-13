@@ -121,6 +121,24 @@ class BudgetExpense {
   final ExpenseCategory category;
   final DateTime date;
   final String? note;
+
+  BudgetExpense copyWith({
+    String? title,
+    double? amount,
+    ExpenseCategory? category,
+    DateTime? date,
+    String? note,
+    bool clearNote = false,
+  }) {
+    return BudgetExpense(
+      id: id,
+      title: title ?? this.title,
+      amount: amount ?? this.amount,
+      category: category ?? this.category,
+      date: date ?? this.date,
+      note: clearNote ? null : (note ?? this.note),
+    );
+  }
 }
 
 class BudgetPlan {
