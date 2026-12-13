@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/tipido_brand_mark.dart';
 
@@ -18,24 +19,24 @@ class InitialScreen extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: 28,
-              vertical: AppConstants.spacingXl,
+              vertical: AppSpacing.xl,
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const SizedBox(height: AppConstants.spacing2xl),
+                AppSpacing.vXxl,
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const TipidoBrandMark(),
-                    const SizedBox(height: AppConstants.spacingMd),
+                    AppSpacing.vMd,
                     const Text(
                       AppConstants.appName,
                       style: AppTextStyles.displayLarge,
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: AppConstants.spacingMd),
+                    AppSpacing.vMd,
                     Text(
                       AppConstants.splashSubtitle,
                       style: AppTextStyles.bodyRegular.copyWith(
@@ -46,7 +47,7 @@ class InitialScreen extends StatelessWidget {
                   ],
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(bottom: AppConstants.spacingXl),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xl),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -71,7 +72,7 @@ class InitialScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: AppConstants.spacingSm),
+                      AppSpacing.vSm,
                       const Text(
                         AppConstants.splashLoadingLabel,
                         style: AppTextStyles.captionMicro,
