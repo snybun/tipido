@@ -5,6 +5,7 @@ import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/budget/screens/budget_screen.dart';
 import '../../features/compare/screens/compare_screen.dart';
+import '../../features/expenses/screens/expense_tracker_screen.dart';
 import '../../features/explore/models/product.dart';
 import '../../features/explore/screens/explore_screen.dart';
 import '../../features/explore/screens/product_details_screen.dart';
@@ -84,12 +85,7 @@ class AppRouter {
       case AppRoutes.expenses:
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const FeaturePlaceholderScreen(
-            title: 'Expense Tracker',
-            subtitle:
-                'Daily expense logs and spending insights will be built in the expenses phase.',
-            route: AppRoutes.expenses,
-          ),
+          builder: (_) => const ExpenseTrackerScreen(),
         );
       case AppRoutes.favorites:
         return MaterialPageRoute<void>(
