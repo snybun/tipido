@@ -9,6 +9,7 @@ import '../../../core/widgets/tipido_card.dart';
 import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../../core/widgets/tipido_text_field.dart';
+import '../widgets/password_text_field.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -93,19 +94,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       textInputAction: TextInputAction.next,
                     ),
                     AppSpacing.vMd,
-                    TipidoTextField(
+                    PasswordTextField(
                       controller: _passwordController,
                       label: 'Password',
                       hintText: 'Create a password',
-                      obscureText: true,
                       textInputAction: TextInputAction.next,
                     ),
                     AppSpacing.vMd,
-                    TipidoTextField(
+                    PasswordTextField(
                       controller: _confirmPasswordController,
                       label: 'Confirm Password',
                       hintText: 'Re-enter your password',
-                      obscureText: true,
                       textInputAction: TextInputAction.done,
                     ),
                     AppSpacing.vLg,

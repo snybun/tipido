@@ -15,6 +15,9 @@ class TipidoTextField extends StatelessWidget {
     this.prefixIcon,
     this.suffixIcon,
     this.obscureText = false,
+    this.enableSuggestions = true,
+    this.autocorrect = true,
+    this.enabled = true,
     this.keyboardType,
     this.textInputAction,
     this.onChanged,
@@ -30,6 +33,9 @@ class TipidoTextField extends StatelessWidget {
   final Widget? prefixIcon;
   final Widget? suffixIcon;
   final bool obscureText;
+  final bool enableSuggestions;
+  final bool autocorrect;
+  final bool enabled;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onChanged;
@@ -56,6 +62,9 @@ class TipidoTextField extends StatelessWidget {
         TextField(
           controller: controller,
           obscureText: obscureText,
+          enableSuggestions: enableSuggestions,
+          autocorrect: autocorrect,
+          enabled: enabled,
           keyboardType: keyboardType,
           textInputAction: textInputAction,
           onChanged: onChanged,

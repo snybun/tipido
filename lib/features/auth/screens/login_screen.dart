@@ -10,6 +10,7 @@ import '../../../core/widgets/tipido_card.dart';
 import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../../core/widgets/tipido_text_field.dart';
+import '../widgets/password_text_field.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -69,11 +70,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       textInputAction: TextInputAction.next,
                     ),
                     AppSpacing.vMd,
-                    TipidoTextField(
+                    PasswordTextField(
                       controller: _passwordController,
                       label: 'Password',
                       hintText: 'Enter your password',
-                      obscureText: true,
                       textInputAction: TextInputAction.done,
                     ),
                     AppSpacing.vXs,
