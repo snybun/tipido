@@ -15,11 +15,15 @@ class ProductCard extends StatelessWidget {
     required this.product,
     this.categoryLabel,
     this.onTap,
+    this.onAddToList,
+    this.inListQuantity = 0,
   });
 
   final Product product;
   final String? categoryLabel;
   final VoidCallback? onTap;
+  final VoidCallback? onAddToList;
+  final int inListQuantity;
 
   @override
   Widget build(BuildContext context) {
@@ -114,11 +118,51 @@ class ProductCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 AppSpacing.vXs,
-                Text(
-                  'From ${lowestOffer.storeName} · ${product.offers.length} sample stores',
-                  style: AppTextStyles.captionMicro,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'From ${lowestOffer.storeName} · ${product.offers.length} sample stores',
+                        style: AppTextStyles.captionMicro,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (onAddToList != null) ...[
+                      AppSpacing.hXs,
+                      GestureDetector(
+                        onTap: onAddToList,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xs,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: inListQuantity > 0
+                                ? AppColors.accentSoft
+                                : AppColors.bgSurfaceInset,
+                            borderRadius: AppRadius.full,
+                            border: Border.all(
+                              color: inListQuantity > 0
+                                  ? AppColors.accentPrimary
+                                  : AppColors.borderSubtle,
+                            ),
+                          ),
+                          child: Text(
+                            inListQuantity > 0
+                                ? 'In List ($inListQuantity)'
+                                : '+ List',
+                            style: AppTextStyles.captionMicro.copyWith(
+                              color: inListQuantity > 0
+                                  ? AppColors.textAccent
+                                  : AppColors.textPrimary,
+                              fontWeight: AppFontWeights.semiBold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ],
             ),

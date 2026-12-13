@@ -12,6 +12,7 @@ import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../../core/widgets/tipido_text_field.dart';
 import '../../home/widgets/dashboard_states.dart';
+import '../../shopping_list/state/shopping_list_store.dart';
 import '../data/sample_products_data.dart';
 import '../models/product.dart';
 import '../services/recent_searches_store.dart';
@@ -139,6 +140,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final shoppingListStore = ShoppingListStoreScope.maybeOf(context);
     final visibleProducts = ProductFilter.apply(
       products: SampleProductsData.products,
       query: _searchQuery,
@@ -318,6 +320,30 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   product: product,
                   categoryLabel:
                       SampleProductsData.categoryById(product.categoryId)?.name,
+                  inListQuantity:
+                      shoppingListStore?.quantityForProduct(product.id) ?? 0,
+                  onAddToList: shoppingListStore == null
+                      ? null
+                      : () {
+                          shoppingListStore.addProduct(product);
+                          ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Added ${product.name} to shopping list',
+                                ),
+                                action: SnackBarAction(
+                                  label: 'View',
+                                  onPressed: () {
+                                    Navigator.of(context).pushNamed(
+                                      AppRoutes.shoppingList,
+                                    );
+                                  },
+                                ),
+                              ),
+                            );
+                        },
                   onTap: () {
                     Navigator.of(context).pushNamed(
                       AppRoutes.productDetails,
