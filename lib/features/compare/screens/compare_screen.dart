@@ -17,6 +17,7 @@ import '../models/comparison_models.dart';
 import '../utils/price_comparison_calculator.dart';
 import '../widgets/comparison_filter_bar.dart';
 import '../widgets/comparison_product_card.dart';
+import '../widgets/comparison_summary_card.dart';
 import '../widgets/store_listing_card.dart';
 
 class CompareScreen extends StatefulWidget {
@@ -101,10 +102,10 @@ class _CompareScreenState extends State<CompareScreen> {
       filteredListings,
       sortOption: _sortOption,
     );
-    final lowestPrice = PriceComparisonCalculator.findLowestPrice(listings);
-    final highestPrice = PriceComparisonCalculator.findHighestPrice(listings);
-    final potentialSavings =
-        PriceComparisonCalculator.calculatePotentialSavings(listings);
+    final summary = PriceComparisonCalculator.summarize(listings);
+    final lowestPrice = summary.lowestPrice;
+    final highestPrice = summary.highestPrice;
+    final potentialSavings = summary.potentialSavings;
 
     return Scaffold(
       key: _scaffoldKey,
@@ -260,6 +261,10 @@ class _CompareScreenState extends State<CompareScreen> {
                 highestPrice: highestPrice,
                 potentialSavings: potentialSavings,
               ),
+              if (summary.hasComparablePrices) ...[
+                AppSpacing.vSm,
+                ComparisonSummaryCard(summary: summary),
+              ],
               AppSpacing.vLg,
               SectionHeader(
                 title: 'Store Prices (${listings.length})',

@@ -1,5 +1,27 @@
 import '../models/comparison_models.dart';
 
+class ComparisonSummary {
+  const ComparisonSummary({
+    required this.lowestListing,
+    required this.highestListing,
+    required this.averagePrice,
+    required this.potentialSavings,
+    required this.pricedStoreCount,
+    required this.missingPriceCount,
+  });
+
+  final StorePriceListing? lowestListing;
+  final StorePriceListing? highestListing;
+  final double? averagePrice;
+  final double potentialSavings;
+  final int pricedStoreCount;
+  final int missingPriceCount;
+
+  bool get hasComparablePrices => lowestListing != null;
+  double? get lowestPrice => lowestListing?.samplePrice;
+  double? get highestPrice => highestListing?.samplePrice;
+}
+
 class PriceComparisonCalculator {
   PriceComparisonCalculator._();
 
@@ -136,5 +158,19 @@ class PriceComparisonCalculator {
       return false;
     }
     return listing.samplePrice == lowestPrice;
+  }
+
+  static ComparisonSummary summarize(List<StorePriceListing> listings) {
+    final priced = validPricedListings(listings);
+    final lowest = findLowestListing(priced);
+    final highest = findHighestListing(priced);
+    return ComparisonSummary(
+      lowestListing: lowest,
+      highestListing: highest,
+      averagePrice: calculateAveragePrice(priced),
+      potentialSavings: calculatePotentialSavings(priced),
+      pricedStoreCount: priced.length,
+      missingPriceCount: listings.length - priced.length,
+    );
   }
 }
