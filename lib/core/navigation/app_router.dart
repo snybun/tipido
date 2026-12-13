@@ -14,6 +14,7 @@ import '../../features/home/initial_screen.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/notifications/screens/notifications_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
+import '../../features/settings/screens/settings_screen.dart';
 import '../../features/settings/theme_preview_screen.dart';
 import '../../features/shopping_list/screens/shopping_list_screen.dart';
 import '../constants/app_constants.dart';
@@ -108,13 +109,7 @@ class AppRouter {
       case AppRoutes.settings:
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const FeaturePlaceholderScreen(
-            title: 'Settings',
-            subtitle:
-                'Manage Tipido app preferences, notifications, and display options.',
-            route: AppRoutes.settings,
-            showThemePreviewAction: true,
-          ),
+          builder: (_) => const SettingsScreen(),
         );
       case AppRoutes.about:
         return MaterialPageRoute<void>(
