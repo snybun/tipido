@@ -346,18 +346,24 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                       ],
-                      if (recommended.length == 1) ...[
-                        AppSpacing.hSm,
-                        const Expanded(child: SizedBox.shrink()),
+                        if (recommended.length == 1) ...[
+                          AppSpacing.hSm,
+                          const Expanded(child: SizedBox.shrink()),
+                        ],
                       ],
-                    ],
-                  ),
+                    ),
+                ],
+                AppSpacing.vLg,
+                const Text(
+                  'Sample products and prices are shown for layout preview — not live store data.',
+                  style: AppTextStyles.captionMicro,
+                  textAlign: TextAlign.center,
+                ),
               ],
             ],
-          ],
+          ),
         ),
       ),
-    ),
     );
   }
 }

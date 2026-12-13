@@ -195,11 +195,23 @@ void main() {
     await tester.tap(find.text('Create Account'));
     await tester.pumpAndSettle();
 
-    expect(find.text('SIGNED IN'), findsOneWidget);
-    expect(find.text('Alex Rivera'), findsOneWidget);
-    expect(find.text('Log Out'), findsOneWidget);
+    expect(find.text('Hi, Alex'), findsOneWidget);
 
-    await tester.tap(find.text('Log Out'));
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Alex Rivera'), findsOneWidget);
+    final drawerList = find.descendant(
+      of: find.byType(Drawer),
+      matching: find.byType(Scrollable),
+    );
+    final logoutFinder = find.text('Logout');
+    await tester.scrollUntilVisible(
+      logoutFinder,
+      120,
+      scrollable: drawerList,
+    );
+    await tester.tap(logoutFinder);
     await tester.pumpAndSettle();
 
     expect(fakeAuth.signedOut, isTrue);
