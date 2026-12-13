@@ -16,6 +16,7 @@ import '../../shopping_list/state/shopping_list_store.dart';
 import '../models/notification_models.dart';
 import '../state/notification_store.dart';
 import '../widgets/notification_card.dart';
+import '../widgets/notification_preferences_sheet.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({
@@ -94,6 +95,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       return scoped;
     }
     return _localStore ??= NotificationStore();
+  }
+
+  Future<void> _openPreferences(NotificationStore store) async {
+    final updated = await showNotificationPreferencesSheet(
+      context,
+      currentPreferences: store.preferences,
+    );
+    if (updated != null) {
+      store.updatePreferences(updated);
+    }
   }
 
   void _handleAction(NotificationStore store, AppNotification item) {
@@ -181,7 +192,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         size: 20,
                         color: AppColors.textPrimary,
                       ),
-                      onPressed: () {},
+                      onPressed: () => _openPreferences(store),
                     ),
                   ],
                 ),
