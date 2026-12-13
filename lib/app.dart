@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
 
 class TipidoApp extends StatelessWidget {
@@ -8,12 +9,12 @@ class TipidoApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Tipido',
+      title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       home: const Scaffold(
         body: Center(
-          child: Text('Tipido'),
+          child: Text(AppConstants.appName),
         ),
       ),
     );
