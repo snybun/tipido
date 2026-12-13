@@ -125,25 +125,95 @@ class ShoppingItemCard extends StatelessWidget {
                 AppSpacing.vXs,
                 Row(
                   children: [
-                    Text(
-                      'Qty ${item.quantity}',
-                      style: AppTextStyles.captionMicro.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: AppFontWeights.semiBold,
-                      ),
+                    _QuantityStepper(
+                      itemName: item.name,
+                      quantity: item.quantity,
+                      onDecrement: item.quantity > 1 ? onDecrement : null,
+                      onIncrement: onIncrement,
                     ),
-                    const Spacer(),
-                    Text(
-                      lineEstimate,
-                      style: item.hasValidPrice
-                          ? AppTextStyles.labelButton.copyWith(
-                              color: AppColors.textPrimary,
-                            )
-                          : AppTextStyles.captionMicro,
+                    AppSpacing.hSm,
+                    Expanded(
+                      child: Text(
+                        lineEstimate,
+                        textAlign: TextAlign.end,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: item.hasValidPrice
+                            ? AppTextStyles.labelButton.copyWith(
+                                color: AppColors.textPrimary,
+                              )
+                            : AppTextStyles.captionMicro,
+                      ),
                     ),
                   ],
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuantityStepper extends StatelessWidget {
+  const _QuantityStepper({
+    required this.itemName,
+    required this.quantity,
+    this.onDecrement,
+    this.onIncrement,
+  });
+
+  final String itemName;
+  final int quantity;
+  final VoidCallback? onDecrement;
+  final VoidCallback? onIncrement;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.bgSurfaceInset,
+        borderRadius: AppRadius.full,
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            tooltip: 'Decrease quantity for $itemName',
+            onPressed: onDecrement,
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+            icon: Icon(
+              Icons.remove_rounded,
+              size: 16,
+              color: onDecrement == null
+                  ? AppColors.borderSubtle
+                  : AppColors.textPrimary,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Text(
+              '$quantity',
+              style: AppTextStyles.captionMicro.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: AppFontWeights.semiBold,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Increase quantity for $itemName',
+            onPressed: onIncrement,
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+            icon: const Icon(
+              Icons.add_rounded,
+              size: 16,
+              color: AppColors.textAccent,
             ),
           ),
         ],

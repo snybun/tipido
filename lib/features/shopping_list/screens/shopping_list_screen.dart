@@ -140,6 +140,8 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                     ShoppingItemCard(
                       item: item,
                       onRemove: () => store.removeItem(item.id),
+                      onIncrement: () => store.incrementQuantity(item.id),
+                      onDecrement: () => store.decrementQuantity(item.id),
                     ),
                     AppSpacing.vSm,
                   ],

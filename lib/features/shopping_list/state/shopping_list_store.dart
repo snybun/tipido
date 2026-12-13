@@ -149,6 +149,37 @@ class ShoppingListStore extends ChangeNotifier {
     _items.clear();
     notifyListeners();
   }
+
+  void setQuantity(String id, int quantity) {
+    final index = _items.indexWhere((item) => item.id == id);
+    if (index == -1) {
+      return;
+    }
+    final clamped = quantity < 1 ? 1 : quantity;
+    if (_items[index].quantity == clamped) {
+      return;
+    }
+    _items[index] = _items[index].copyWith(quantity: clamped);
+    notifyListeners();
+  }
+
+  void incrementQuantity(String id) {
+    final index = _items.indexWhere((item) => item.id == id);
+    if (index == -1) {
+      return;
+    }
+    _items[index] = _items[index].copyWith(quantity: _items[index].quantity + 1);
+    notifyListeners();
+  }
+
+  void decrementQuantity(String id) {
+    final index = _items.indexWhere((item) => item.id == id);
+    if (index == -1 || _items[index].quantity <= 1) {
+      return;
+    }
+    _items[index] = _items[index].copyWith(quantity: _items[index].quantity - 1);
+    notifyListeners();
+  }
 }
 
 class ShoppingListStoreScope extends InheritedNotifier<ShoppingListStore> {
