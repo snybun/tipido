@@ -7,16 +7,15 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/hamburger_menu_button.dart';
 import '../../../core/widgets/section_header.dart';
-import '../../../core/widgets/tipido_card.dart';
 import '../../../core/widgets/tipido_icon.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
-import '../data/sample_budget_data.dart';
 import '../models/budget_models.dart';
 import '../state/budget_store.dart';
 import '../utils/budget_calculator.dart';
 import '../widgets/add_expense_sheet.dart';
+import '../widgets/budget_overview_card.dart';
 import '../widgets/period_selector_bar.dart';
 import '../widgets/recent_expenses_card.dart';
 
@@ -91,13 +90,11 @@ class _BudgetScreenState extends State<BudgetScreen> {
           _selectedPeriod,
           store.referenceDate,
         );
-        final periodLimit = store.plan.limitFor(_selectedPeriod);
-        final totalSpent = BudgetCalculator.calculateTotalSpending(
-          periodExpenses,
-        );
-        final windowLabel = BudgetCalculator.windowLabelForPeriod(
-          _selectedPeriod,
-          store.referenceDate,
+        final summary = BudgetCalculator.summarizePeriod(
+          plan: store.plan,
+          expenses: store.expenses,
+          period: _selectedPeriod,
+          referenceDate: store.referenceDate,
         );
 
         return Scaffold(
@@ -160,30 +157,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                   },
                 ),
                 AppSpacing.vMd,
-                TipidoCard(
-                  style: TipidoCardStyle.raised,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${_selectedPeriod.label.toUpperCase()} BUDGET',
-                        style: AppTextStyles.eyebrow,
-                      ),
-                      AppSpacing.vXs,
-                      Text(
-                        periodLimit != null
-                            ? SampleBudgetData.formatPeso(periodLimit)
-                            : 'Not set',
-                        style: AppTextStyles.heading1,
-                      ),
-                      AppSpacing.vXxs,
-                      Text(
-                        'Total Expenses: ${SampleBudgetData.formatPeso(totalSpent)} · $windowLabel',
-                        style: AppTextStyles.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
+                BudgetOverviewCard(summary: summary),
                 AppSpacing.vLg,
                 SectionHeader(
                   title: 'Recent Transactions',

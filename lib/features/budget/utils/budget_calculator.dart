@@ -273,4 +273,100 @@ class BudgetCalculator {
 
     return items;
   }
+
+  static double? calculateRemainingBalance({
+    required double? limit,
+    required double totalExpenses,
+  }) {
+    if (limit == null || limit <= 0) {
+      return null;
+    }
+    return limit - totalExpenses;
+  }
+
+  static double calculateOverBudgetAmount({
+    required double? limit,
+    required double totalExpenses,
+  }) {
+    if (limit == null || limit <= 0 || totalExpenses <= limit) {
+      return 0;
+    }
+    return totalExpenses - limit;
+  }
+
+  static double calculateUsedRatio({
+    required double? limit,
+    required double totalExpenses,
+  }) {
+    if (limit == null || limit <= 0 || totalExpenses <= 0) {
+      return 0;
+    }
+    return (totalExpenses / limit).clamp(0.0, 1.0);
+  }
+
+  static int calculateUsedPercent({
+    required double? limit,
+    required double totalExpenses,
+  }) {
+    if (limit == null || limit <= 0 || totalExpenses <= 0) {
+      return 0;
+    }
+    return ((totalExpenses / limit) * 100).round();
+  }
+
+  static BudgetPeriodSummary summarizePeriod({
+    required BudgetPlan plan,
+    required List<BudgetExpense> expenses,
+    required BudgetPeriod period,
+    required DateTime referenceDate,
+  }) {
+    final periodExpenses = filterExpensesForPeriod(
+      expenses,
+      period,
+      referenceDate,
+    );
+    final limit = plan.limitFor(period);
+    final totalSpent = calculateTotalSpending(periodExpenses);
+    final remaining = calculateRemainingBalance(
+      limit: limit,
+      totalExpenses: totalSpent,
+    );
+    final overAmount = calculateOverBudgetAmount(
+      limit: limit,
+      totalExpenses: totalSpent,
+    );
+    final usedRatio = calculateUsedRatio(
+      limit: limit,
+      totalExpenses: totalSpent,
+    );
+    final usedPercent = calculateUsedPercent(
+      limit: limit,
+      totalExpenses: totalSpent,
+    );
+
+    final BudgetLimitStatus status;
+    if (limit == null || limit <= 0) {
+      status = BudgetLimitStatus.noBudget;
+    } else if (totalSpent > limit) {
+      status = BudgetLimitStatus.overBudget;
+    } else if (usedPercent >= plan.reminderThresholdPercent) {
+      status = BudgetLimitStatus.nearLimit;
+    } else {
+      status = BudgetLimitStatus.onTrack;
+    }
+
+    return BudgetPeriodSummary(
+      period: period,
+      limit: (limit != null && limit > 0) ? limit : null,
+      totalExpenses: totalSpent,
+      remainingBalance: remaining,
+      usedRatio: usedRatio,
+      usedPercent: usedPercent,
+      overBudgetAmount: overAmount,
+      status: status,
+      timeRemainingLabel: timeRemainingForPeriod(period, referenceDate),
+      windowLabel: windowLabelForPeriod(period, referenceDate),
+      expenseCount: periodExpenses.length,
+    );
+  }
 }
