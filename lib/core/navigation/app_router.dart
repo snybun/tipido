@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/auth/screens/forgot_password_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
+import '../../features/explore/models/product.dart';
 import '../../features/explore/screens/explore_screen.dart';
+import '../../features/explore/screens/product_details_screen.dart';
 import '../../features/home/initial_screen.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/settings/theme_preview_screen.dart';
@@ -43,6 +45,18 @@ class AppRouter {
           builder: (_) => const HomeScreen(),
         );
       case AppRoutes.explore:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const ExploreScreen(),
+        );
+      case AppRoutes.productDetails:
+        final product = settings.arguments;
+        if (product is Product) {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => ProductDetailsScreen(product: product),
+          );
+        }
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const ExploreScreen(),

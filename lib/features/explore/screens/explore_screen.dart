@@ -122,7 +122,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 product: product,
                 categoryLabel:
                     SampleProductsData.categoryById(product.categoryId)?.name,
-                onTap: () {},
+                onTap: () {
+                  Navigator.of(context).pushNamed(
+                    AppRoutes.productDetails,
+                    arguments: product,
+                  );
+                },
               ),
               AppSpacing.vSm,
             ],
