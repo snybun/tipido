@@ -16,6 +16,7 @@ import '../../home/widgets/dashboard_states.dart';
 import '../data/sample_comparison_data.dart';
 import '../models/comparison_models.dart';
 import '../utils/price_comparison_calculator.dart';
+import '../utils/product_equivalence_validator.dart';
 import '../widgets/comparison_filter_bar.dart';
 import '../widgets/comparison_product_card.dart';
 import '../widgets/comparison_summary_card.dart';
@@ -93,12 +94,14 @@ class _CompareScreenState extends State<CompareScreen> {
     final activeProduct = matchingProducts.any((p) => p.id == _selectedProduct.id)
         ? _selectedProduct
         : (matchingProducts.isNotEmpty ? matchingProducts.first : null);
-    final rawListings = activeProduct?.listings ?? const <StorePriceListing>[];
+    final equivalence = activeProduct == null
+        ? const EquivalenceResult(matching: [], excluded: [])
+        : ProductEquivalenceValidator.partitionListings(activeProduct);
     final filteredListings = _inStockOnly
-        ? rawListings
+        ? equivalence.matching
             .where((l) => l.availability != StoreAvailability.outOfStock)
             .toList()
-        : rawListings;
+        : equivalence.matching;
     final listings = PriceComparisonCalculator.sortListings(
       filteredListings,
       sortOption: _sortOption,
@@ -291,6 +294,17 @@ class _CompareScreenState extends State<CompareScreen> {
                 title: 'Store Prices (${listings.length})',
                 actionLabel: 'Sorted by ${_sortOption.label.toLowerCase()}',
               ),
+              if (equivalence.excluded.isNotEmpty) ...[
+                AppSpacing.vXs,
+                Text(
+                  '${equivalence.excluded.length} mismatched size/variant '
+                  '${equivalence.excluded.length == 1 ? 'listing' : 'listings'} '
+                  'excluded to keep comparison accurate.',
+                  style: AppTextStyles.captionMicro.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
               AppSpacing.vSm,
               if (listings.isEmpty)
                 DashboardEmptyState(
