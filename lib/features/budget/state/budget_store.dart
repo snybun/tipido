@@ -1,0 +1,116 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../data/sample_budget_data.dart';
+import '../models/budget_models.dart';
+
+class BudgetStore extends ChangeNotifier {
+  BudgetStore({
+    BudgetPlan? initialPlan,
+    List<BudgetExpense>? initialExpenses,
+    DateTime? referenceDate,
+  })  : _referenceDate = _dateOnly(referenceDate ?? DateTime.now()),
+        _plan = initialPlan ?? SampleBudgetData.defaultPlan,
+        _expenses = List<BudgetExpense>.from(
+          initialExpenses ??
+              SampleBudgetData.initialExpenses(referenceDate ?? DateTime.now()),
+        );
+
+  static DateTime _dateOnly(DateTime date) =>
+      DateTime(date.year, date.month, date.day);
+
+  final DateTime _referenceDate;
+  BudgetPlan _plan;
+  final List<BudgetExpense> _expenses;
+  int _expenseCounter = 1;
+
+  DateTime get referenceDate => _referenceDate;
+  BudgetPlan get plan => _plan;
+  List<BudgetExpense> get expenses => List.unmodifiable(_expenses);
+
+  void updatePlan(BudgetPlan newPlan) {
+    _plan = newPlan;
+    notifyListeners();
+  }
+
+  void setPeriodLimit(BudgetPeriod period, double? limit) {
+    _plan = _plan.withLimit(period, limit);
+    notifyListeners();
+  }
+
+  void clearPeriodLimit(BudgetPeriod period) {
+    _plan = _plan.withLimit(period, null);
+    notifyListeners();
+  }
+
+  void clearAllBudgets() {
+    _plan = BudgetPlan(
+      dailyLimit: null,
+      weeklyLimit: null,
+      monthlyLimit: null,
+      remindersEnabled: _plan.remindersEnabled,
+      reminderThresholdPercent: _plan.reminderThresholdPercent,
+    );
+    notifyListeners();
+  }
+
+  void updateReminderSettings({
+    bool? enabled,
+    int? thresholdPercent,
+  }) {
+    _plan = _plan.copyWithReminders(
+      remindersEnabled: enabled,
+      reminderThresholdPercent: thresholdPercent,
+    );
+    notifyListeners();
+  }
+
+  void addExpense({
+    required String title,
+    required double amount,
+    required ExpenseCategory category,
+    DateTime? date,
+    String? note,
+  }) {
+    if (title.trim().isEmpty || amount <= 0) {
+      return;
+    }
+    final expense = BudgetExpense(
+      id: 'exp-user-${_expenseCounter++}',
+      title: title.trim(),
+      amount: amount,
+      category: category,
+      date: _dateOnly(date ?? _referenceDate),
+      note: note?.trim().isEmpty == true ? null : note?.trim(),
+    );
+    _expenses.insert(0, expense);
+    notifyListeners();
+  }
+
+  void removeExpense(String id) {
+    final before = _expenses.length;
+    _expenses.removeWhere((item) => item.id == id);
+    if (_expenses.length != before) {
+      notifyListeners();
+    }
+  }
+}
+
+class BudgetStoreScope extends InheritedNotifier<BudgetStore> {
+  const BudgetStoreScope({
+    super.key,
+    required BudgetStore store,
+    required super.child,
+  }) : super(notifier: store);
+
+  static BudgetStore? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<BudgetStoreScope>()
+        ?.notifier;
+  }
+
+  static BudgetStore of(BuildContext context) {
+    final store = maybeOf(context);
+    assert(store != null, 'No BudgetStoreScope found in widget tree.');
+    return store!;
+  }
+}
