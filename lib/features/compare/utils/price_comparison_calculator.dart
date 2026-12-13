@@ -127,4 +127,14 @@ class PriceComparisonCalculator {
     });
     return sorted;
   }
+
+  static bool isCheapestListing(
+    StorePriceListing listing,
+    double? lowestPrice,
+  ) {
+    if (!listing.hasValidPrice || lowestPrice == null) {
+      return false;
+    }
+    return listing.samplePrice == lowestPrice;
+  }
 }

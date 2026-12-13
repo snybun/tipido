@@ -269,6 +269,10 @@ class _CompareScreenState extends State<CompareScreen> {
               for (final listing in listings) ...[
                 StoreListingCard(
                   listing: listing,
+                  isCheapest: PriceComparisonCalculator.isCheapestListing(
+                    listing,
+                    lowestPrice,
+                  ),
                   differenceFromLowest:
                       PriceComparisonCalculator.priceDifferenceFromLowest(
                     listing,

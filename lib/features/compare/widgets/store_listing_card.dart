@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/tipido_card.dart';
@@ -11,11 +12,13 @@ class StoreListingCard extends StatelessWidget {
   const StoreListingCard({
     super.key,
     required this.listing,
+    this.isCheapest = false,
     this.differenceFromLowest,
     this.savingsVsHighest,
   });
 
   final StorePriceListing listing;
+  final bool isCheapest;
   final double? differenceFromLowest;
   final double? savingsVsHighest;
 
@@ -26,7 +29,7 @@ class StoreListingCard extends StatelessWidget {
         : 'Price unavailable';
 
     return TipidoCard(
-      style: TipidoCardStyle.raised,
+      style: isCheapest ? TipidoCardStyle.accentTint : TipidoCardStyle.raised,
       padding: AppSpacing.cardCompactPadding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -35,6 +38,25 @@ class StoreListingCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (isCheapest) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xs,
+                      vertical: 3,
+                    ),
+                    decoration: const BoxDecoration(
+                      color: AppColors.accentPrimary,
+                      borderRadius: AppRadius.full,
+                    ),
+                    child: Text(
+                      'CHEAPEST OPTION',
+                      style: AppTextStyles.captionMicro.copyWith(
+                        color: AppColors.textOnAccent,
+                      ),
+                    ),
+                  ),
+                  AppSpacing.vXs,
+                ],
                 Text(listing.storeName, style: AppTextStyles.bodyMedium),
                 AppSpacing.vXxs,
                 Text(
