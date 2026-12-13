@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../features/home/initial_screen.dart';
 import '../constants/app_constants.dart';
 import '../constants/app_routes.dart';
 
@@ -11,11 +12,7 @@ class AppRouter {
       case AppRoutes.initial:
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const Scaffold(
-            body: Center(
-              child: Text(AppConstants.appName),
-            ),
-          ),
+          builder: (_) => const InitialScreen(),
         );
       default:
         return MaterialPageRoute<void>(
