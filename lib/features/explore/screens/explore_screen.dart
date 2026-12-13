@@ -16,6 +16,7 @@ import '../data/sample_products_data.dart';
 import '../services/recent_searches_store.dart';
 import '../utils/product_filter.dart';
 import '../widgets/explore_category_card.dart';
+import '../widgets/explore_filter_bar.dart';
 import '../widgets/product_card.dart';
 import '../widgets/recent_searches_section.dart';
 import '../widgets/search_suggestions_panel.dart';
@@ -38,6 +39,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   final _searchFocusNode = FocusNode();
   String _searchQuery = '';
   String? _selectedCategoryId;
+  bool _onlyBestSavings = false;
   bool _showSuggestions = false;
 
   RecentSearchesStore get _recentStore =>
@@ -115,6 +117,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     setState(() {
       _searchQuery = '';
       _selectedCategoryId = null;
+      _onlyBestSavings = false;
       _showSuggestions = false;
     });
   }
@@ -125,6 +128,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
       products: SampleProductsData.products,
       query: _searchQuery,
       categoryId: _selectedCategoryId,
+      onlyBestSavings: _onlyBestSavings,
     );
     final suggestions = _showSuggestions
         ? ProductFilter.buildSuggestions(
@@ -245,6 +249,18 @@ class _ExploreScreenState extends State<ExploreScreen> {
               },
             ),
             AppSpacing.vLg,
+            ExploreFilterBar(
+              categories: SampleProductsData.categories,
+              selectedCategoryId: _selectedCategoryId,
+              onlyBestSavings: _onlyBestSavings,
+              onCategorySelected: (categoryId) {
+                setState(() => _selectedCategoryId = categoryId);
+              },
+              onToggleBestSavings: () {
+                setState(() => _onlyBestSavings = !_onlyBestSavings);
+              },
+            ),
+            AppSpacing.vMd,
             SectionHeader(
               title: selectedCategory == null
                   ? 'All Sample Products (${visibleProducts.length})'
