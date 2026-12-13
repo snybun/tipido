@@ -16,8 +16,10 @@ import '../state/budget_store.dart';
 import '../utils/budget_calculator.dart';
 import '../widgets/add_expense_sheet.dart';
 import '../widgets/budget_overview_card.dart';
+import '../widgets/budget_summary_card.dart';
 import '../widgets/period_selector_bar.dart';
 import '../widgets/recent_expenses_card.dart';
+import '../widgets/spending_history_card.dart';
 import '../widgets/spending_progress_bar.dart';
 
 class BudgetScreen extends StatefulWidget {
@@ -91,11 +93,26 @@ class _BudgetScreenState extends State<BudgetScreen> {
           _selectedPeriod,
           store.referenceDate,
         );
-        final summary = BudgetCalculator.summarizePeriod(
-          plan: store.plan,
-          expenses: store.expenses,
-          period: _selectedPeriod,
-          referenceDate: store.referenceDate,
+        final allSummaries = BudgetPeriod.values
+            .map(
+              (period) => BudgetCalculator.summarizePeriod(
+                plan: store.plan,
+                expenses: store.expenses,
+                period: period,
+                referenceDate: store.referenceDate,
+              ),
+            )
+            .toList();
+        final summary = allSummaries.firstWhere(
+          (item) => item.period == _selectedPeriod,
+        );
+        final historyBars = BudgetCalculator.buildHistoryBarsForPeriod(
+          store.expenses,
+          _selectedPeriod,
+          store.referenceDate,
+        );
+        final categories = BudgetCalculator.calculateCategoryBreakdown(
+          periodExpenses,
         );
 
         return Scaffold(
@@ -161,6 +178,25 @@ class _BudgetScreenState extends State<BudgetScreen> {
                 BudgetOverviewCard(
                   summary: summary,
                   progressSection: SpendingProgressBar(summary: summary),
+                ),
+                AppSpacing.vMd,
+                SpendingHistoryCard(
+                  period: _selectedPeriod,
+                  bars: historyBars,
+                  limit: summary.limit,
+                ),
+                AppSpacing.vMd,
+                CategoryBreakdownCard(
+                  period: _selectedPeriod,
+                  categories: categories,
+                ),
+                AppSpacing.vMd,
+                BudgetSummaryCard(
+                  periodSummaries: allSummaries,
+                  selectedPeriod: _selectedPeriod,
+                  onSelectPeriod: (period) {
+                    setState(() => _selectedPeriod = period);
+                  },
                 ),
                 AppSpacing.vLg,
                 SectionHeader(
