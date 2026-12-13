@@ -8,6 +8,7 @@ import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_text_field.dart';
 import '../../budget/data/sample_budget_data.dart';
 import '../models/expense_models.dart';
+import 'expense_category_picker.dart';
 
 Future<ExpenseDraft?> showExpenseFormSheet(
   BuildContext context, {
@@ -176,6 +177,13 @@ class _ExpenseFormSheetContentState extends State<_ExpenseFormSheetContent> {
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 textInputAction: TextInputAction.next,
+              ),
+              AppSpacing.vMd,
+              ExpenseCategoryPicker(
+                selectedCategory: _selectedCategory,
+                onSelected: (category) {
+                  setState(() => _selectedCategory = category);
+                },
               ),
               AppSpacing.vMd,
               const Text('TRANSACTION DATE', style: AppTextStyles.eyebrow),
