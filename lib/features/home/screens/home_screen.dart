@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../auth/services/auth_service.dart';
 import '../widgets/dashboard_header.dart';
+import '../widgets/dashboard_search_bar.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,6 +14,28 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final _searchController = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _handleSearchChanged(String value) {
+    setState(() {
+      _searchQuery = value.trim();
+    });
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    setState(() {
+      _searchQuery = '';
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = AuthServiceScope.of(context).currentUser;
@@ -32,6 +55,19 @@ class _HomeScreenState extends State<HomeScreen> {
               user: user,
               onNotificationsPressed: () {},
             ),
+            AppSpacing.vMd,
+            DashboardSearchBar(
+              controller: _searchController,
+              onChanged: _handleSearchChanged,
+              onClear: _clearSearch,
+            ),
+            if (_searchQuery.isNotEmpty) ...[
+              AppSpacing.vXs,
+              Text(
+                'Filtering sample items for "$_searchQuery"',
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+            ],
           ],
         ),
       ),
