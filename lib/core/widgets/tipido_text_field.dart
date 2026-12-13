@@ -9,6 +9,7 @@ class TipidoTextField extends StatelessWidget {
   const TipidoTextField({
     super.key,
     this.controller,
+    this.focusNode,
     this.label,
     this.hintText,
     this.errorText,
@@ -27,6 +28,7 @@ class TipidoTextField extends StatelessWidget {
   });
 
   final TextEditingController? controller;
+  final FocusNode? focusNode;
   final String? label;
   final String? hintText;
   final String? errorText;
@@ -61,6 +63,7 @@ class TipidoTextField extends StatelessWidget {
         ],
         TextField(
           controller: controller,
+          focusNode: focusNode,
           obscureText: obscureText,
           enableSuggestions: enableSuggestions,
           autocorrect: autocorrect,
