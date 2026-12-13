@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/hamburger_menu_button.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/tipido_card.dart';
 import '../../auth/services/auth_service.dart';
@@ -24,6 +25,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _searchController = TextEditingController();
   String _searchQuery = '';
   String? _selectedCategoryId;
@@ -80,6 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
 
     return Scaffold(
+      key: _scaffoldKey,
       backgroundColor: AppColors.bgPrimary,
       body: SafeArea(
         child: ListView(
@@ -92,6 +95,9 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             DashboardHeader(
               user: user,
+              leading: HamburgerMenuButton(
+                onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+              ),
               onNotificationsPressed: () {},
             ),
             AppSpacing.vMd,
