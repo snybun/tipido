@@ -72,6 +72,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final user = AuthServiceScope.of(context).currentUser;
     final featured = _filterProducts(SampleDashboardData.featuredProducts);
+    final recommended = _filterProducts(
+      SampleDashboardData.recommendedProducts,
+    );
 
     return Scaffold(
       backgroundColor: AppColors.bgPrimary,
@@ -165,6 +168,32 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   },
                 ),
+              ),
+            AppSpacing.vLg,
+            SectionHeader(
+              title: 'Recommended Products',
+              actionLabel: 'Explore',
+              onActionPressed: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.explore),
+            ),
+            AppSpacing.vSm,
+            if (recommended.isNotEmpty)
+              Row(
+                children: [
+                  for (var i = 0; i < recommended.length; i++) ...[
+                    if (i > 0) AppSpacing.hSm,
+                    Expanded(
+                      child: ProductDealCard(
+                        product: recommended[i],
+                        onTap: _openCompare,
+                      ),
+                    ),
+                  ],
+                  if (recommended.length == 1) ...[
+                    AppSpacing.hSm,
+                    const Expanded(child: SizedBox.shrink()),
+                  ],
+                ],
               ),
           ],
         ),
