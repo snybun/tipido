@@ -334,9 +334,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       SettingsPreferenceRow.chevron(
                         icon: Icons.settings_outlined,
                         title: 'App & Account Settings',
-                        subtitle: 'Notifications, preferences, and privacy',
+                        subtitle: 'Notifications, preferences, and logout',
                         onTap: () {
                           Navigator.of(context).pushNamed(AppRoutes.settings);
+                        },
+                      ),
+                      const Divider(height: 1),
+                      SettingsPreferenceRow.chevron(
+                        icon: Icons.privacy_tip_outlined,
+                        title: 'Privacy & Data',
+                        subtitle: 'Account isolation and data security details',
+                        onTap: () {
+                          Navigator.of(context).pushNamed(AppRoutes.privacy);
+                        },
+                      ),
+                      const Divider(height: 1),
+                      SettingsPreferenceRow.chevron(
+                        icon: Icons.info_outline_rounded,
+                        title: 'About Tipido',
+                        subtitle: 'Version info and app overview',
+                        onTap: () {
+                          Navigator.of(context).pushNamed(AppRoutes.about);
                         },
                       ),
                     ],

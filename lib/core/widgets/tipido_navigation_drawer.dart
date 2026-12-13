@@ -201,6 +201,17 @@ class TipidoNavigationDrawer extends StatelessWidget {
                   style: TipidoCardStyle.raised,
                   padding: const EdgeInsets.all(AppSpacing.sm),
                   borderRadius: AppRadius.button,
+                  onTap: currentRoute == AppRoutes.profile
+                      ? null
+                      : () {
+                          final navigator = Navigator.of(context);
+                          navigator.pop();
+                          if (onNavigate != null) {
+                            onNavigate!.call(AppRoutes.profile);
+                          } else {
+                            navigator.pushReplacementNamed(AppRoutes.profile);
+                          }
+                        },
                   child: Row(
                     children: [
                       if (profile != null && profile.photoSelection.hasCustomImage)
