@@ -112,9 +112,25 @@ class AppTheme {
         hintStyle: AppTextStyles.bodyRegular.copyWith(
           color: AppColors.textSecondary,
         ),
+        errorStyle: AppTextStyles.captionMicro.copyWith(
+          color: AppColors.statusDanger,
+        ),
+        prefixIconColor: WidgetStateColor.resolveWith((states) {
+          if (states.contains(WidgetState.error)) {
+            return AppColors.statusDanger;
+          }
+          if (states.contains(WidgetState.focused)) {
+            return AppColors.accentPrimary;
+          }
+          return AppColors.textSecondary;
+        }),
         border: const OutlineInputBorder(
           borderRadius: AppRadius.input,
-          borderSide: BorderSide.none,
+          borderSide: BorderSide(color: AppColors.borderSubtle),
+        ),
+        enabledBorder: const OutlineInputBorder(
+          borderRadius: AppRadius.input,
+          borderSide: BorderSide(color: AppColors.borderSubtle),
         ),
         focusedBorder: const OutlineInputBorder(
           borderRadius: AppRadius.input,
@@ -124,6 +140,13 @@ class AppTheme {
           ),
         ),
         errorBorder: const OutlineInputBorder(
+          borderRadius: AppRadius.input,
+          borderSide: BorderSide(
+            color: AppColors.statusDanger,
+            width: 1.5,
+          ),
+        ),
+        focusedErrorBorder: const OutlineInputBorder(
           borderRadius: AppRadius.input,
           borderSide: BorderSide(
             color: AppColors.statusDanger,
