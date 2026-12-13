@@ -1,0 +1,15 @@
+class AppRoutes {
+  AppRoutes._();
+
+  static const String initial = '/';
+  static const String auth = '/auth';
+  static const String home = '/home';
+  static const String explore = '/explore';
+  static const String compare = '/compare';
+  static const String budget = '/budget';
+  static const String shoppingList = '/shopping-list';
+  static const String expenses = '/expenses';
+  static const String favorites = '/favorites';
+  static const String profile = '/profile';
+  static const String settings = '/settings';
+}
