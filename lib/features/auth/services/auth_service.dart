@@ -38,13 +38,12 @@ abstract class AuthService {
 }
 
 class FirebaseAuthService implements AuthService {
-  FirebaseAuthService({FirebaseAuth? firebaseAuth})
-      : _firebaseAuth = firebaseAuth;
+  FirebaseAuthService({FirebaseAuth? firebaseAuth}) : _auth = firebaseAuth;
 
-  final FirebaseAuth? _firebaseAuth;
+  final FirebaseAuth? _auth;
 
   @override
-  bool get isConfigured => _firebaseAuth != null || FirebaseSetup.isInitialized;
+  bool get isConfigured => _auth != null || FirebaseSetup.isInitialized;
 
   FirebaseAuth _requireAuth() {
     if (!isConfigured) {
@@ -53,7 +52,7 @@ class FirebaseAuthService implements AuthService {
         message: FirebaseSetup.missingConfigHint,
       );
     }
-    return _firebaseAuth ?? FirebaseAuth.instance;
+    return _auth ?? FirebaseAuth.instance;
   }
 
   AuthUser _mapUser(User user, {String? fallbackName}) {
@@ -70,7 +69,7 @@ class FirebaseAuthService implements AuthService {
     if (!isConfigured) {
       return null;
     }
-    final user = (_firebaseAuth ?? FirebaseAuth.instance).currentUser;
+    final user = (_auth ?? FirebaseAuth.instance).currentUser;
     if (user == null) {
       return null;
     }
@@ -154,7 +153,7 @@ class FirebaseAuthService implements AuthService {
     if (!isConfigured) {
       return;
     }
-    final auth = _firebaseAuth ?? FirebaseAuth.instance;
+    final auth = _auth ?? FirebaseAuth.instance;
     try {
       await auth.signOut();
     } on FirebaseAuthException catch (error) {
