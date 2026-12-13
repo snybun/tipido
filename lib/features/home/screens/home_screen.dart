@@ -4,6 +4,7 @@ import '../../../core/constants/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../../core/widgets/tipido_card.dart';
 import '../../auth/services/auth_service.dart';
 import '../data/sample_dashboard_data.dart';
 import '../models/dashboard_models.dart';
@@ -12,6 +13,7 @@ import '../widgets/category_chip_card.dart';
 import '../widgets/dashboard_header.dart';
 import '../widgets/dashboard_search_bar.dart';
 import '../widgets/product_deal_card.dart';
+import '../widgets/recent_product_row.dart';
 import '../widgets/spending_summary_card.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -72,6 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final user = AuthServiceScope.of(context).currentUser;
     final featured = _filterProducts(SampleDashboardData.featuredProducts);
+    final recentlyViewed = _filterProducts(SampleDashboardData.recentlyViewed);
     final recommended = _filterProducts(
       SampleDashboardData.recommendedProducts,
     );
@@ -167,6 +170,38 @@ class _HomeScreenState extends State<HomeScreen> {
                       onTap: _openCompare,
                     );
                   },
+                ),
+              ),
+            AppSpacing.vLg,
+            SectionHeader(
+              title: 'Recently Viewed',
+              actionLabel: 'Compare',
+              onActionPressed: _openCompare,
+            ),
+            AppSpacing.vSm,
+            if (recentlyViewed.isNotEmpty)
+              TipidoCard(
+                style: TipidoCardStyle.raised,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                child: Column(
+                  children: [
+                    for (var i = 0; i < recentlyViewed.length; i++) ...[
+                      if (i > 0)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(
+                            vertical: AppSpacing.sm,
+                          ),
+                          child: Divider(),
+                        ),
+                      RecentProductRow(
+                        product: recentlyViewed[i],
+                        onTap: _openCompare,
+                      ),
+                    ],
+                  ],
                 ),
               ),
             AppSpacing.vLg,
