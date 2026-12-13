@@ -12,6 +12,7 @@ import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../budget/data/sample_budget_data.dart';
 import '../../budget/state/budget_store.dart';
+import '../models/expense_models.dart';
 import '../widgets/expense_form_sheet.dart';
 
 class ExpenseTrackerScreen extends StatefulWidget {
@@ -71,6 +72,39 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
           ),
         ),
       );
+  }
+
+  Future<void> _openEditExpense(
+    BudgetStore store,
+    BudgetExpense expense,
+  ) async {
+    final draft = await showExpenseFormSheet(
+      context,
+      referenceDate: store.referenceDate,
+      existingExpense: expense,
+    );
+    if (draft == null || !mounted) {
+      return;
+    }
+    final updated = store.updateExpense(
+      id: expense.id,
+      title: draft.title,
+      amount: draft.amount,
+      category: draft.category,
+      date: draft.date,
+      note: draft.note,
+    );
+    if (updated) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              'Updated ${draft.title} (${SampleBudgetData.formatPeso(draft.amount)})',
+            ),
+          ),
+        );
+    }
   }
 
   @override
@@ -149,6 +183,7 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
                   TipidoCard(
                     style: TipidoCardStyle.raised,
                     padding: AppSpacing.cardCompactPadding,
+                    onTap: () => _openEditExpense(store, expense),
                     child: Row(
                       children: [
                         Expanded(
