@@ -2,12 +2,21 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 
+class AppFontWeights {
+  AppFontWeights._();
+
+  static const FontWeight regular = FontWeight.w400;
+  static const FontWeight medium = FontWeight.w500;
+  static const FontWeight semiBold = FontWeight.w600;
+  static const FontWeight bold = FontWeight.w700;
+}
+
 class AppTextStyles {
   AppTextStyles._();
 
   static const TextStyle displayLarge = TextStyle(
     fontSize: 32,
-    fontWeight: FontWeight.w700,
+    fontWeight: AppFontWeights.bold,
     height: 38 / 32,
     letterSpacing: -0.6,
     color: AppColors.textPrimary,
@@ -15,7 +24,7 @@ class AppTextStyles {
 
   static const TextStyle heading1 = TextStyle(
     fontSize: 24,
-    fontWeight: FontWeight.w600,
+    fontWeight: AppFontWeights.semiBold,
     height: 30 / 24,
     letterSpacing: -0.4,
     color: AppColors.textPrimary,
@@ -23,7 +32,7 @@ class AppTextStyles {
 
   static const TextStyle heading2 = TextStyle(
     fontSize: 20,
-    fontWeight: FontWeight.w600,
+    fontWeight: AppFontWeights.semiBold,
     height: 26 / 20,
     letterSpacing: -0.2,
     color: AppColors.textPrimary,
@@ -31,7 +40,7 @@ class AppTextStyles {
 
   static const TextStyle heading3 = TextStyle(
     fontSize: 17,
-    fontWeight: FontWeight.w600,
+    fontWeight: AppFontWeights.semiBold,
     height: 22 / 17,
     letterSpacing: -0.1,
     color: AppColors.textPrimary,
@@ -39,28 +48,28 @@ class AppTextStyles {
 
   static const TextStyle bodyRegular = TextStyle(
     fontSize: 15,
-    fontWeight: FontWeight.w400,
+    fontWeight: AppFontWeights.regular,
     height: 22 / 15,
     color: AppColors.textPrimary,
   );
 
   static const TextStyle bodyMedium = TextStyle(
     fontSize: 15,
-    fontWeight: FontWeight.w500,
+    fontWeight: AppFontWeights.medium,
     height: 22 / 15,
     color: AppColors.textPrimary,
   );
 
   static const TextStyle bodySmall = TextStyle(
     fontSize: 13,
-    fontWeight: FontWeight.w400,
+    fontWeight: AppFontWeights.regular,
     height: 18 / 13,
     color: AppColors.textSecondary,
   );
 
   static const TextStyle labelButton = TextStyle(
     fontSize: 15,
-    fontWeight: FontWeight.w600,
+    fontWeight: AppFontWeights.semiBold,
     height: 20 / 15,
     letterSpacing: -0.1,
     color: AppColors.textPrimary,
@@ -68,7 +77,7 @@ class AppTextStyles {
 
   static const TextStyle captionMicro = TextStyle(
     fontSize: 11,
-    fontWeight: FontWeight.w500,
+    fontWeight: AppFontWeights.medium,
     height: 14 / 11,
     letterSpacing: 0.2,
     color: AppColors.textSecondary,
@@ -82,7 +91,7 @@ class AppTextStyles {
 
   static const TextStyle eyebrow = TextStyle(
     fontSize: 11,
-    fontWeight: FontWeight.w500,
+    fontWeight: AppFontWeights.medium,
     height: 14 / 11,
     letterSpacing: 0.6,
     color: AppColors.textSecondary,
@@ -90,7 +99,7 @@ class AppTextStyles {
 
   static const TextStyle accentEyebrow = TextStyle(
     fontSize: 11,
-    fontWeight: FontWeight.w600,
+    fontWeight: AppFontWeights.semiBold,
     height: 14 / 11,
     letterSpacing: 0.6,
     color: AppColors.textAccent,
