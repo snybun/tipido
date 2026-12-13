@@ -96,4 +96,35 @@ class PriceComparisonCalculator {
     final savings = highestPrice - listing.samplePrice!;
     return savings > 0 ? savings : 0;
   }
+
+  static List<StorePriceListing> sortListings(
+    List<StorePriceListing> listings, {
+    ComparisonSortOption sortOption = ComparisonSortOption.lowestToHighest,
+  }) {
+    final sorted = List<StorePriceListing>.from(listings);
+    sorted.sort((a, b) {
+      if (sortOption == ComparisonSortOption.nearestFirst) {
+        final byDistance = a.distanceKm.compareTo(b.distanceKm);
+        if (byDistance != 0) {
+          return byDistance;
+        }
+      }
+
+      if (a.hasValidPrice != b.hasValidPrice) {
+        return a.hasValidPrice ? -1 : 1;
+      }
+      if (!a.hasValidPrice && !b.hasValidPrice) {
+        return a.storeName.compareTo(b.storeName);
+      }
+
+      final priceCompare = sortOption == ComparisonSortOption.highestToLowest
+          ? b.samplePrice!.compareTo(a.samplePrice!)
+          : a.samplePrice!.compareTo(b.samplePrice!);
+      if (priceCompare != 0) {
+        return priceCompare;
+      }
+      return a.distanceKm.compareTo(b.distanceKm);
+    });
+    return sorted;
+  }
 }

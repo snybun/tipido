@@ -15,6 +15,7 @@ import '../../../core/widgets/tipido_text_field.dart';
 import '../data/sample_comparison_data.dart';
 import '../models/comparison_models.dart';
 import '../utils/price_comparison_calculator.dart';
+import '../widgets/comparison_filter_bar.dart';
 import '../widgets/comparison_product_card.dart';
 import '../widgets/store_listing_card.dart';
 
@@ -35,6 +36,8 @@ class _CompareScreenState extends State<CompareScreen> {
   final _searchController = TextEditingController();
   late ComparableProduct _selectedProduct;
   String _searchQuery = '';
+  ComparisonSortOption _sortOption = ComparisonSortOption.lowestToHighest;
+  bool _inStockOnly = false;
   final Set<String> _savedProductIds = {};
 
   @override
@@ -88,7 +91,16 @@ class _CompareScreenState extends State<CompareScreen> {
     final activeProduct = matchingProducts.any((p) => p.id == _selectedProduct.id)
         ? _selectedProduct
         : (matchingProducts.isNotEmpty ? matchingProducts.first : null);
-    final listings = activeProduct?.listings ?? const <StorePriceListing>[];
+    final rawListings = activeProduct?.listings ?? const <StorePriceListing>[];
+    final filteredListings = _inStockOnly
+        ? rawListings
+            .where((l) => l.availability != StoreAvailability.outOfStock)
+            .toList()
+        : rawListings;
+    final listings = PriceComparisonCalculator.sortListings(
+      filteredListings,
+      sortOption: _sortOption,
+    );
     final lowestPrice = PriceComparisonCalculator.findLowestPrice(listings);
     final highestPrice = PriceComparisonCalculator.findHighestPrice(listings);
     final potentialSavings =
@@ -228,6 +240,17 @@ class _CompareScreenState extends State<CompareScreen> {
               ),
             ],
             if (activeProduct != null) ...[
+              AppSpacing.vSm,
+              ComparisonFilterBar(
+                sortOption: _sortOption,
+                inStockOnly: _inStockOnly,
+                onSortChanged: (option) {
+                  setState(() => _sortOption = option);
+                },
+                onToggleInStockOnly: () {
+                  setState(() => _inStockOnly = !_inStockOnly);
+                },
+              ),
               AppSpacing.vMd,
               ComparisonProductCard(
                 product: activeProduct,
@@ -240,7 +263,7 @@ class _CompareScreenState extends State<CompareScreen> {
               AppSpacing.vLg,
               SectionHeader(
                 title: 'Store Prices (${listings.length})',
-                actionLabel: 'Sample listings',
+                actionLabel: 'Sorted by ${_sortOption.label.toLowerCase()}',
               ),
               AppSpacing.vSm,
               for (final listing in listings) ...[
