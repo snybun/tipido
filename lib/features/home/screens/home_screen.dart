@@ -3,11 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/section_header.dart';
 import '../../auth/services/auth_service.dart';
 import '../data/sample_dashboard_data.dart';
+import '../models/dashboard_models.dart';
 import '../widgets/budget_overview_card.dart';
 import '../widgets/dashboard_header.dart';
 import '../widgets/dashboard_search_bar.dart';
+import '../widgets/product_deal_card.dart';
 import '../widgets/spending_summary_card.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -40,9 +43,28 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  List<DashboardProduct> _filterProducts(List<DashboardProduct> items) {
+    if (_searchQuery.isEmpty) {
+      return items;
+    }
+    final query = _searchQuery.toLowerCase();
+    return items
+        .where(
+          (item) =>
+              item.name.toLowerCase().contains(query) ||
+              item.storeName.toLowerCase().contains(query),
+        )
+        .toList();
+  }
+
+  void _openCompare() {
+    Navigator.of(context).pushNamed(AppRoutes.compare);
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = AuthServiceScope.of(context).currentUser;
+    final featured = _filterProducts(SampleDashboardData.featuredProducts);
 
     return Scaffold(
       backgroundColor: AppColors.bgPrimary,
@@ -95,6 +117,30 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
+            AppSpacing.vLg,
+            SectionHeader(
+              title: 'Featured Affordable',
+              actionLabel: 'Compare',
+              onActionPressed: _openCompare,
+            ),
+            AppSpacing.vSm,
+            if (featured.isNotEmpty)
+              SizedBox(
+                height: 112,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
+                  itemCount: featured.length,
+                  separatorBuilder: (_, _) => AppSpacing.hSm,
+                  itemBuilder: (_, index) {
+                    return ProductDealCard(
+                      product: featured[index],
+                      width: 176,
+                      onTap: _openCompare,
+                    );
+                  },
+                ),
+              ),
           ],
         ),
       ),
