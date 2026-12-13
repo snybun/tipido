@@ -125,6 +125,30 @@ class ShoppingListStore extends ChangeNotifier {
     notifyListeners();
     return item;
   }
+
+  void removeItem(String id) {
+    final before = _items.length;
+    _items.removeWhere((item) => item.id == id);
+    if (_items.length != before) {
+      notifyListeners();
+    }
+  }
+
+  void removePurchased() {
+    final before = _items.length;
+    _items.removeWhere((item) => item.isPurchased);
+    if (_items.length != before) {
+      notifyListeners();
+    }
+  }
+
+  void clearAll() {
+    if (_items.isEmpty) {
+      return;
+    }
+    _items.clear();
+    notifyListeners();
+  }
 }
 
 class ShoppingListStoreScope extends InheritedNotifier<ShoppingListStore> {

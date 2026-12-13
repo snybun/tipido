@@ -6,13 +6,13 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/hamburger_menu_button.dart';
 import '../../../core/widgets/section_header.dart';
-import '../../../core/widgets/tipido_card.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
-import '../data/sample_shopping_list_data.dart';
+import '../../home/widgets/dashboard_states.dart';
 import '../state/shopping_list_store.dart';
 import '../widgets/add_shopping_item_sheet.dart';
+import '../widgets/shopping_item_card.dart';
 
 class ShoppingListScreen extends StatefulWidget {
   const ShoppingListScreen({
@@ -123,44 +123,35 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                   },
                 ),
                 AppSpacing.vSm,
-                for (final item in items) ...[
-                  TipidoCard(
-                    style: TipidoCardStyle.raised,
-                    padding: AppSpacing.cardCompactPadding,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(item.name, style: AppTextStyles.bodyMedium),
-                              Text(
-                                'Qty ${item.quantity}'
-                                '${item.storeName != null ? ' · Est. from ${item.storeName}' : ''}',
-                                style: AppTextStyles.captionMicro,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Text(
-                          item.hasValidPrice
-                              ? 'Est. ${SampleShoppingListData.formatPeso(item.estimatedLineTotal!)}'
-                              : 'Price unavailable',
-                          style: AppTextStyles.labelButton,
-                        ),
-                      ],
+                if (items.isEmpty)
+                  DashboardEmptyState(
+                    title: 'Your shopping list is empty',
+                    message:
+                        'Add products from Explore or tap Add Product to start planning your purchases.',
+                    actionLabel: 'Add Product',
+                    onActionPressed: () => showAddShoppingItemSheet(
+                      context,
+                      store: store,
+                    ),
+                    icon: Icons.shopping_cart_outlined,
+                  )
+                else ...[
+                  for (final item in items) ...[
+                    ShoppingItemCard(
+                      item: item,
+                      onRemove: () => store.removeItem(item.id),
+                    ),
+                    AppSpacing.vSm,
+                  ],
+                  AppSpacing.vMd,
+                  TipidoPrimaryButton(
+                    label: 'Add Product',
+                    onPressed: () => showAddShoppingItemSheet(
+                      context,
+                      store: store,
                     ),
                   ),
-                  AppSpacing.vSm,
                 ],
-                AppSpacing.vMd,
-                TipidoPrimaryButton(
-                  label: 'Add Product',
-                  onPressed: () => showAddShoppingItemSheet(
-                    context,
-                    store: store,
-                  ),
-                ),
               ],
             ),
           ),
