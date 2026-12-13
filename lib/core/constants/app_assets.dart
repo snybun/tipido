@@ -17,4 +17,9 @@ class AppAssets {
   static const String iconChevronRight = 'assets/icons/icon_chevron_right.svg';
   static const String iconPlus = 'assets/icons/icon_plus.svg';
   static const String iconLogOut = 'assets/icons/icon_log_out.svg';
+  static const String iconBell = 'assets/icons/icon_bell.svg';
+  static const String iconGroceries = 'assets/icons/icon_groceries.svg';
+  static const String iconPantry = 'assets/icons/icon_pantry.svg';
+  static const String iconDairy = 'assets/icons/icon_dairy.svg';
+  static const String iconHomeCare = 'assets/icons/icon_home_care.svg';
 }
