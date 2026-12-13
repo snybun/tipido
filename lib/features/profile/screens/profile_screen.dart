@@ -13,10 +13,12 @@ import '../../../core/widgets/tipido_icon.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../auth/services/auth_service.dart';
+import '../../settings/widgets/settings_preference_row.dart';
 import '../models/profile_models.dart';
 import '../services/profile_storage_service.dart';
 import '../state/profile_store.dart';
 import '../widgets/edit_profile_sheet.dart';
+import '../widgets/password_management_sheet.dart';
 import '../widgets/profile_avatar.dart';
 import '../widgets/profile_image_picker_sheet.dart';
 
@@ -298,6 +300,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                         ),
                       ],
+                    ],
+                  ),
+                ),
+                AppSpacing.vMd,
+                TipidoCard(
+                  style: TipidoCardStyle.raised,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.only(top: AppSpacing.xs),
+                        child: Text(
+                          'SECURITY & MANAGEMENT',
+                          style: AppTextStyles.eyebrow,
+                        ),
+                      ),
+                      SettingsPreferenceRow.chevron(
+                        icon: Icons.lock_outline_rounded,
+                        title: 'Password Management',
+                        subtitle: 'Update password or send reset link',
+                        onTap: () => showPasswordManagementSheet(
+                          context,
+                          profile: profile,
+                          authService: authService,
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      SettingsPreferenceRow.chevron(
+                        icon: Icons.settings_outlined,
+                        title: 'App & Account Settings',
+                        subtitle: 'Notifications, preferences, and privacy',
+                        onTap: () {
+                          Navigator.of(context).pushNamed(AppRoutes.settings);
+                        },
+                      ),
                     ],
                   ),
                 ),

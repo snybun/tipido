@@ -12,6 +12,7 @@ import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../auth/services/auth_service.dart';
 import '../../budget/models/budget_models.dart';
 import '../../profile/state/profile_store.dart';
+import '../../profile/widgets/password_management_sheet.dart';
 import '../../profile/widgets/profile_avatar.dart';
 import '../widgets/settings_preference_row.dart';
 
@@ -230,6 +231,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onTap: () {
                           Navigator.of(context).pushNamed(AppRoutes.profile);
                         },
+                      ),
+                      const Divider(height: 1),
+                      SettingsPreferenceRow.chevron(
+                        icon: Icons.lock_outline_rounded,
+                        title: 'Password Management',
+                        subtitle: 'Update password or send recovery email',
+                        onTap: () => showPasswordManagementSheet(
+                          context,
+                          profile: profile,
+                          authService: authService,
+                        ),
                       ),
                       const Divider(height: 1),
                       SettingsPreferenceRow.chevron(
