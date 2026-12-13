@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/auth/screens/forgot_password_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
+import '../../features/budget/screens/budget_screen.dart';
 import '../../features/compare/screens/compare_screen.dart';
 import '../../features/explore/models/product.dart';
 import '../../features/explore/screens/explore_screen.dart';
@@ -72,12 +73,7 @@ class AppRouter {
       case AppRoutes.budget:
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const FeaturePlaceholderScreen(
-            title: 'My Budget',
-            subtitle:
-                'Monthly budget setup and progress tracking will be built in the budget phase.',
-            route: AppRoutes.budget,
-          ),
+          builder: (_) => const BudgetScreen(),
         );
       case AppRoutes.shoppingList:
         return MaterialPageRoute<void>(
