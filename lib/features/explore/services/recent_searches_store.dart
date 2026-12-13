@@ -37,3 +37,4 @@ class RecentSearchesStore {
     _searches.clear();
   }
 }
+

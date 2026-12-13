@@ -178,6 +178,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
       drawer: const TipidoNavigationDrawer(currentRoute: AppRoutes.explore),
       body: SafeArea(
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.xl,
             AppSpacing.lg,
@@ -265,7 +269,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 crossAxisCount: 2,
                 mainAxisSpacing: AppSpacing.sm,
                 crossAxisSpacing: AppSpacing.sm,
-                mainAxisExtent: 118,
+                mainAxisExtent: 128,
               ),
               itemBuilder: (_, index) {
                 final category = SampleProductsData.categories[index];
@@ -336,6 +340,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 },
               ),
             ],
+            AppSpacing.vMd,
+            const Text(
+              'Sample catalog and prices shown for preview — live store data is not connected yet.',
+              style: AppTextStyles.captionMicro,
+              textAlign: TextAlign.center,
+            ),
           ],
         ),
       ),

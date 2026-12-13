@@ -148,3 +148,4 @@ class _AlternativeCard extends StatelessWidget {
     );
   }
 }
+

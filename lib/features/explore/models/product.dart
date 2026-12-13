@@ -72,3 +72,4 @@ class Product {
   double get potentialSavings =>
       (highestPrice - lowestPrice).clamp(0, double.infinity);
 }
+
