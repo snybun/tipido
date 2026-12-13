@@ -1,0 +1,63 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/tipido_card.dart';
+import '../data/sample_comparison_data.dart';
+import '../models/comparison_models.dart';
+
+class StoreListingCard extends StatelessWidget {
+  const StoreListingCard({
+    super.key,
+    required this.listing,
+  });
+
+  final StorePriceListing listing;
+
+  @override
+  Widget build(BuildContext context) {
+    final priceText = listing.hasValidPrice
+        ? SampleComparisonData.formatPeso(listing.samplePrice!)
+        : 'Price unavailable';
+
+    return TipidoCard(
+      style: TipidoCardStyle.raised,
+      padding: AppSpacing.cardCompactPadding,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(listing.storeName, style: AppTextStyles.bodyMedium),
+                AppSpacing.vXxs,
+                Text(
+                  '${listing.branchLabel} · ${listing.distanceKm.toStringAsFixed(1)} km away',
+                  style: AppTextStyles.captionMicro,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                AppSpacing.vXxs,
+                Text(
+                  listing.availability.label,
+                  style: AppTextStyles.captionMicro.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          AppSpacing.hSm,
+          Text(
+            priceText,
+            style: listing.hasValidPrice
+                ? AppTextStyles.heading3
+                : AppTextStyles.bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
+}
