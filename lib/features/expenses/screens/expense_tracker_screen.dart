@@ -5,12 +5,22 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/hamburger_menu_button.dart';
+import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/tipido_card.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
+import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
+import '../../budget/data/sample_budget_data.dart';
+import '../../budget/state/budget_store.dart';
+import '../widgets/expense_form_sheet.dart';
 
 class ExpenseTrackerScreen extends StatefulWidget {
-  const ExpenseTrackerScreen({super.key});
+  const ExpenseTrackerScreen({
+    super.key,
+    this.store,
+  });
+
+  final BudgetStore? store;
 
   @override
   State<ExpenseTrackerScreen> createState() => _ExpenseTrackerScreenState();
@@ -18,81 +28,161 @@ class ExpenseTrackerScreen extends StatefulWidget {
 
 class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+  BudgetStore? _localStore;
+
+  @override
+  void dispose() {
+    _localStore?.dispose();
+    super.dispose();
+  }
+
+  BudgetStore _resolveStore(BuildContext context) {
+    if (widget.store != null) {
+      return widget.store!;
+    }
+    final scoped = BudgetStoreScope.maybeOf(context);
+    if (scoped != null) {
+      return scoped;
+    }
+    return _localStore ??= BudgetStore();
+  }
+
+  Future<void> _openAddExpense(BudgetStore store) async {
+    final draft = await showExpenseFormSheet(
+      context,
+      referenceDate: store.referenceDate,
+    );
+    if (draft == null || !mounted) {
+      return;
+    }
+    store.addExpense(
+      title: draft.title,
+      amount: draft.amount,
+      category: draft.category,
+      date: draft.date,
+      note: draft.note,
+    );
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            'Recorded ${draft.title} (${SampleBudgetData.formatPeso(draft.amount)})',
+          ),
+        ),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final store = _resolveStore(context);
     final canPop = Navigator.of(context).canPop();
 
-    return Scaffold(
-      key: _scaffoldKey,
-      backgroundColor: AppColors.bgPrimary,
-      drawer: const TipidoNavigationDrawer(currentRoute: AppRoutes.expenses),
-      body: SafeArea(
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(
-            parent: BouncingScrollPhysics(),
-          ),
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.lg,
-            AppSpacing.xl,
-            AppSpacing.xxl,
-          ),
-          children: [
-            Row(
+    return AnimatedBuilder(
+      animation: store,
+      builder: (context, _) {
+        final expenses = store.expenses;
+
+        return Scaffold(
+          key: _scaffoldKey,
+          backgroundColor: AppColors.bgPrimary,
+          drawer: const TipidoNavigationDrawer(currentRoute: AppRoutes.expenses),
+          body: SafeArea(
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.lg,
+                AppSpacing.xl,
+                AppSpacing.xxl,
+              ),
               children: [
-                HamburgerMenuButton(
-                  onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-                ),
-                if (canPop) ...[
-                  AppSpacing.hXs,
-                  TipidoIconButton(
-                    tooltip: 'Back',
-                    icon: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      size: 18,
+                Row(
+                  children: [
+                    HamburgerMenuButton(
+                      onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                     ),
-                    onPressed: () => Navigator.of(context).maybePop(),
+                    if (canPop) ...[
+                      AppSpacing.hXs,
+                      TipidoIconButton(
+                        tooltip: 'Back',
+                        icon: const Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 18,
+                        ),
+                        onPressed: () => Navigator.of(context).maybePop(),
+                      ),
+                    ],
+                    const Expanded(
+                      child: Text(
+                        'Expense Tracker',
+                        style: AppTextStyles.heading3,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    TipidoIconButton(
+                      tooltip: 'Add expense',
+                      icon: const Icon(
+                        Icons.add_rounded,
+                        size: 22,
+                        color: AppColors.textPrimary,
+                      ),
+                      onPressed: () => _openAddExpense(store),
+                    ),
+                  ],
+                ),
+                AppSpacing.vMd,
+                TipidoPrimaryButton(
+                  label: 'Record New Expense',
+                  onPressed: () => _openAddExpense(store),
+                ),
+                AppSpacing.vLg,
+                SectionHeader(
+                  title: 'Recorded Transactions (${expenses.length})',
+                ),
+                AppSpacing.vSm,
+                for (final expense in expenses) ...[
+                  TipidoCard(
+                    style: TipidoCardStyle.raised,
+                    padding: AppSpacing.cardCompactPadding,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                expense.title,
+                                style: AppTextStyles.bodyMedium,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              Text(
+                                '${expense.category.label} · '
+                                '${SampleBudgetData.formatShortDate(expense.date, store.referenceDate)}',
+                                style: AppTextStyles.captionMicro,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Text(
+                          '-${SampleBudgetData.formatPeso(expense.amount)}',
+                          style: AppTextStyles.labelButton,
+                        ),
+                      ],
+                    ),
                   ),
+                  AppSpacing.vSm,
                 ],
-                const Expanded(
-                  child: Text(
-                    'Expense Tracker',
-                    style: AppTextStyles.heading3,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                TipidoIconButton(
-                  tooltip: 'Add expense',
-                  icon: const Icon(
-                    Icons.add_rounded,
-                    size: 22,
-                    color: AppColors.textPrimary,
-                  ),
-                  onPressed: () {},
-                ),
               ],
             ),
-            AppSpacing.vMd,
-            const TipidoCard(
-              style: TipidoCardStyle.raised,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('EXPENSE TRACKER', style: AppTextStyles.eyebrow),
-                  AppSpacing.vXs,
-                  Text(
-                    'Record purchases, review spending history, and sync automatically with your budget.',
-                    style: AppTextStyles.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
