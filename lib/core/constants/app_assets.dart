@@ -16,4 +16,5 @@ class AppAssets {
   static const String iconClose = 'assets/icons/icon_close.svg';
   static const String iconChevronRight = 'assets/icons/icon_chevron_right.svg';
   static const String iconPlus = 'assets/icons/icon_plus.svg';
+  static const String iconLogOut = 'assets/icons/icon_log_out.svg';
 }

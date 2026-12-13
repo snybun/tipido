@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/auth/screens/forgot_password_screen.dart';
+import '../../features/auth/screens/login_screen.dart';
+import '../../features/auth/screens/register_screen.dart';
 import '../../features/home/initial_screen.dart';
+import '../../features/home/signed_in_screen.dart';
 import '../../features/settings/theme_preview_screen.dart';
 import '../constants/app_constants.dart';
 import '../constants/app_routes.dart';
@@ -14,6 +18,27 @@ class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const InitialScreen(),
+        );
+      case AppRoutes.auth:
+      case AppRoutes.login:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const LoginScreen(),
+        );
+      case AppRoutes.register:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const RegisterScreen(),
+        );
+      case AppRoutes.forgotPassword:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const ForgotPasswordScreen(),
+        );
+      case AppRoutes.home:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const SignedInScreen(),
         );
       case AppRoutes.themePreview:
         return MaterialPageRoute<void>(
