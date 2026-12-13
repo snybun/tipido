@@ -85,6 +85,13 @@ class InitialScreen extends StatelessWidget {
                           Navigator.of(context).pushNamed(AppRoutes.login);
                         },
                       ),
+                      AppSpacing.vSm,
+                      TipidoSecondaryButton(
+                        label: 'Explore Dashboard',
+                        onPressed: () {
+                          Navigator.of(context).pushNamed(AppRoutes.home);
+                        },
+                      ),
                       AppSpacing.vXs,
                       TipidoGhostButton(
                         label: 'Preview Design System',

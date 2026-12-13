@@ -13,7 +13,9 @@ class AppRoutes {
   static const String shoppingList = '/shopping-list';
   static const String expenses = '/expenses';
   static const String favorites = '/favorites';
+  static const String notifications = '/notifications';
   static const String profile = '/profile';
   static const String settings = '/settings';
+  static const String about = '/about';
   static const String themePreview = '/theme-preview';
 }
