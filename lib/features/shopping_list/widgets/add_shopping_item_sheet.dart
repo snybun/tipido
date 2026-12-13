@@ -206,7 +206,7 @@ class _AddShoppingItemSheetContentState
                 for (final comparable in SampleComparisonData.products) ...[
                   _CatalogPickTile(
                     title: comparable.name,
-                    subtitle: '${comparable.brand} · ${comparable.spec.summaryLabel}',
+                    subtitle: '${comparable.brand} · ${comparable.spec.displayLabel}',
                     estimate: ShoppingPriceResolver.fromComparable(comparable),
                     onTap: () => _addComparableProduct(comparable),
                   ),

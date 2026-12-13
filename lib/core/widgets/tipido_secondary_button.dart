@@ -69,9 +69,13 @@ class _TipidoSecondaryButtonState extends State<TipidoSecondaryButton> {
               widget.leading!,
               AppSpacing.hXs,
             ],
-            Text(
-              widget.label,
-              style: AppTextStyles.labelButton.copyWith(color: textColor),
+            Flexible(
+              child: Text(
+                widget.label,
+                style: AppTextStyles.labelButton.copyWith(color: textColor),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
@@ -127,9 +131,13 @@ class _TipidoGhostButtonState extends State<TipidoGhostButton> {
               widget.leading!,
               AppSpacing.hXs,
             ],
-            Text(
-              widget.label,
-              style: AppTextStyles.labelButton.copyWith(color: textColor),
+            Flexible(
+              child: Text(
+                widget.label,
+                style: AppTextStyles.labelButton.copyWith(color: textColor),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),

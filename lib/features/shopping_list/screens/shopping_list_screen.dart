@@ -13,6 +13,7 @@ import '../../budget/models/budget_models.dart';
 import '../../budget/state/budget_store.dart';
 import '../../budget/utils/budget_calculator.dart';
 import '../../home/widgets/dashboard_states.dart';
+import '../data/sample_shopping_list_data.dart';
 import '../state/shopping_list_store.dart';
 import '../utils/shopping_list_calculator.dart';
 import '../widgets/add_shopping_item_sheet.dart';
@@ -240,6 +241,12 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                     ),
                   ),
                 ],
+                AppSpacing.vMd,
+                Text(
+                  SampleShoppingListData.sampleDisclaimer!,
+                  style: AppTextStyles.captionMicro,
+                  textAlign: TextAlign.center,
+                ),
               ],
             ),
           ),

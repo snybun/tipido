@@ -93,7 +93,7 @@ class ShoppingListStore extends ChangeNotifier {
       productId: product.id,
       name: product.name,
       brand: product.brand,
-      unit: product.spec.summaryLabel,
+      unit: product.spec.displayLabel,
       categoryLabel: product.categoryLabel,
       imageAsset: product.imageAsset,
       estimatedUnitPrice: estimate.unitPrice,

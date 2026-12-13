@@ -157,7 +157,7 @@ class ProductDetailsScreen extends StatelessWidget {
             if (shoppingListStore != null) ...[
               TipidoSecondaryButton(
                 label: inListQty > 0
-                    ? 'In Shopping List ($inListQty) · Add +1'
+                    ? 'Add +1 (In List: $inListQty)'
                     : 'Add to Shopping List',
                 onPressed: () {
                   shoppingListStore.addProduct(product);

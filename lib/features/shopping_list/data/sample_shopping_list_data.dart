@@ -28,7 +28,7 @@ class SampleShoppingListData {
           productId: comparable.id,
           name: comparable.name,
           brand: comparable.brand,
-          unit: comparable.spec.summaryLabel,
+          unit: comparable.spec.displayLabel,
           categoryLabel: comparable.categoryLabel,
           imageAsset: comparable.imageAsset,
           estimatedUnitPrice: estimate.unitPrice,
