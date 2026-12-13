@@ -1,16 +1,20 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
+
 import '../../../core/services/firebase_setup.dart';
 import '../../budget/state/budget_store.dart';
 import '../../shopping_list/state/shopping_list_store.dart';
 import '../models/notification_models.dart';
 import '../state/notification_store.dart';
 
-/// Firebase-ready contract for local in-app and future FCM push notifications.
+/// Firebase-ready contract for local in-app and FCM push notifications.
 abstract class NotificationService {
   bool get isPushConfigured;
 
   String get pushStatusMessage;
 
   Future<bool> initializePushChannel();
+
+  Future<String?> fetchDeviceToken();
 
   Future<void> syncPreferences(NotificationPreferences preferences);
 
@@ -32,21 +36,41 @@ class LocalNotificationService implements NotificationService {
 
   @override
   bool get isPushConfigured =>
-      FirebaseSetup.isInitialized && _pushInitialized;
+      FirebaseSetup.isMessagingAvailable && _pushInitialized;
 
   @override
   String get pushStatusMessage => isPushConfigured
-      ? 'Firebase push notifications connected.'
-      : 'In-app alerts are active. Push notifications will connect during Firebase integration.';
+      ? 'Firebase Cloud Messaging push notifications connected.'
+      : 'In-app alerts are active. Add Firebase config files to activate FCM push delivery.';
 
   @override
   Future<bool> initializePushChannel() async {
-    if (!FirebaseSetup.isInitialized) {
+    if (!FirebaseSetup.isMessagingAvailable) {
       _pushInitialized = false;
       return false;
     }
-    _pushInitialized = true;
-    return true;
+    try {
+      final settings = await FirebaseMessaging.instance.requestPermission();
+      _pushInitialized =
+          settings.authorizationStatus == AuthorizationStatus.authorized ||
+              settings.authorizationStatus == AuthorizationStatus.provisional;
+      return _pushInitialized;
+    } catch (_) {
+      _pushInitialized = false;
+      return false;
+    }
+  }
+
+  @override
+  Future<String?> fetchDeviceToken() async {
+    if (!FirebaseSetup.isMessagingAvailable) {
+      return null;
+    }
+    try {
+      return await FirebaseMessaging.instance.getToken();
+    } catch (_) {
+      return null;
+    }
   }
 
   @override

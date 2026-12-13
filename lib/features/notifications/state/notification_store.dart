@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_routes.dart';
+import '../../../core/services/firestore_client.dart';
 import '../../budget/state/budget_store.dart';
 import '../../shopping_list/state/shopping_list_store.dart';
 import '../models/notification_models.dart';
+import '../services/notification_data_service.dart';
 import '../utils/notification_generator.dart';
 
 class NotificationStore extends ChangeNotifier {
@@ -11,7 +13,9 @@ class NotificationStore extends ChangeNotifier {
     List<AppNotification>? initialNotifications,
     NotificationPreferences? initialPreferences,
     DateTime? referenceDate,
+    NotificationDataService? dataService,
   })  : _referenceDate = referenceDate ?? DateTime.now(),
+        _dataService = dataService,
         _preferences = initialPreferences ?? const NotificationPreferences(),
         _notifications = List<AppNotification>.from(
           initialNotifications ??
@@ -33,12 +37,107 @@ class NotificationStore extends ChangeNotifier {
         );
 
   final DateTime _referenceDate;
+  final NotificationDataService? _dataService;
   NotificationPreferences _preferences;
   final List<AppNotification> _notifications;
   final Set<String> _dismissedKeys = {};
+  String? _activeUid;
+  bool _isLoading = false;
+  String? _errorMessage;
 
   DateTime get referenceDate => _referenceDate;
   NotificationPreferences get preferences => _preferences;
+  String? get activeUid => _activeUid;
+  bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
+
+  Future<void> loadFromCloud(String uid) async {
+    final service = _dataService;
+    if (service == null || !service.isAvailable) {
+      return;
+    }
+    _activeUid = uid.trim();
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final remote = await service.fetchNotifications(_activeUid!);
+      for (final item in remote) {
+        final index = _notifications.indexWhere(
+          (existing) => existing.dedupeKey == item.dedupeKey,
+        );
+        if (index == -1) {
+          _notifications.add(item);
+        } else {
+          _notifications[index] = item;
+        }
+      }
+    } on FirestoreFailure catch (error) {
+      _errorMessage = error.message;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void clearOnSignOut() {
+    _activeUid = null;
+    _errorMessage = null;
+    _dismissedKeys.clear();
+    _notifications.removeWhere(
+      (item) => item.dedupeKey != 'announcement:welcome-v1',
+    );
+    notifyListeners();
+  }
+
+  void _syncNotificationIfConnected(AppNotification notification) {
+    final service = _dataService;
+    final uid = _activeUid;
+    if (service == null || !service.isAvailable || uid == null || uid.isEmpty) {
+      return;
+    }
+    service
+        .upsertNotification(uid: uid, notification: notification)
+        .catchError((Object error) {
+      if (error is FirestoreFailure) {
+        _errorMessage = error.message;
+        notifyListeners();
+      }
+    });
+  }
+
+  void _syncReadStatusIfConnected(String dedupeKey, bool isRead) {
+    final service = _dataService;
+    final uid = _activeUid;
+    if (service == null || !service.isAvailable || uid == null || uid.isEmpty) {
+      return;
+    }
+    service
+        .updateReadStatus(uid: uid, dedupeKey: dedupeKey, isRead: isRead)
+        .catchError((Object error) {
+      if (error is FirestoreFailure) {
+        _errorMessage = error.message;
+        notifyListeners();
+      }
+    });
+  }
+
+  void _deleteNotificationIfConnected(String dedupeKey) {
+    final service = _dataService;
+    final uid = _activeUid;
+    if (service == null || !service.isAvailable || uid == null || uid.isEmpty) {
+      return;
+    }
+    service
+        .deleteNotification(uid: uid, dedupeKey: dedupeKey)
+        .catchError((Object error) {
+      if (error is FirestoreFailure) {
+        _errorMessage = error.message;
+        notifyListeners();
+      }
+    });
+  }
 
   List<AppNotification> get allNotifications =>
       List.unmodifiable(_notifications);
@@ -82,6 +181,7 @@ class NotificationStore extends ChangeNotifier {
     if (index == -1) {
       _notifications.insert(0, incoming);
       notifyListeners();
+      _syncNotificationIfConnected(incoming);
       return true;
     }
 
@@ -92,13 +192,15 @@ class NotificationStore extends ChangeNotifier {
       return false;
     }
 
-    _notifications[index] = existing.copyWith(
+    final updated = existing.copyWith(
       title: incoming.title,
       message: incoming.message,
       severity: incoming.severity,
       createdAt: incoming.createdAt,
     );
+    _notifications[index] = updated;
     notifyListeners();
+    _syncNotificationIfConnected(updated);
     return true;
   }
 
@@ -163,8 +265,10 @@ class NotificationStore extends ChangeNotifier {
     if (index == -1 || _notifications[index].isRead) {
       return;
     }
-    _notifications[index] = _notifications[index].copyWith(isRead: true);
+    final updated = _notifications[index].copyWith(isRead: true);
+    _notifications[index] = updated;
     notifyListeners();
+    _syncReadStatusIfConnected(updated.dedupeKey, true);
   }
 
   void markAsUnread(String id) {
@@ -172,8 +276,10 @@ class NotificationStore extends ChangeNotifier {
     if (index == -1 || !_notifications[index].isRead) {
       return;
     }
-    _notifications[index] = _notifications[index].copyWith(isRead: false);
+    final updated = _notifications[index].copyWith(isRead: false);
+    _notifications[index] = updated;
     notifyListeners();
+    _syncReadStatusIfConnected(updated.dedupeKey, false);
   }
 
   void toggleRead(String id) {
@@ -182,21 +288,26 @@ class NotificationStore extends ChangeNotifier {
       return;
     }
     final current = _notifications[index];
-    _notifications[index] = current.copyWith(isRead: !current.isRead);
+    final updated = current.copyWith(isRead: !current.isRead);
+    _notifications[index] = updated;
     notifyListeners();
+    _syncReadStatusIfConnected(updated.dedupeKey, updated.isRead);
   }
 
   void markAllAsRead() {
-    var changed = false;
+    final updatedKeys = <String>[];
     for (var i = 0; i < _notifications.length; i++) {
       if (!_notifications[i].isRead &&
           _preferences.isEnabledFor(_notifications[i].type)) {
         _notifications[i] = _notifications[i].copyWith(isRead: true);
-        changed = true;
+        updatedKeys.add(_notifications[i].dedupeKey);
       }
     }
-    if (changed) {
+    if (updatedKeys.isNotEmpty) {
       notifyListeners();
+      for (final key in updatedKeys) {
+        _syncReadStatusIfConnected(key, true);
+      }
     }
   }
 
@@ -205,9 +316,11 @@ class NotificationStore extends ChangeNotifier {
     if (index == -1) {
       return;
     }
-    _dismissedKeys.add(_notifications[index].dedupeKey);
+    final key = _notifications[index].dedupeKey;
+    _dismissedKeys.add(key);
     _notifications.removeAt(index);
     notifyListeners();
+    _deleteNotificationIfConnected(key);
   }
 
   void syncBudgetNotifications(
