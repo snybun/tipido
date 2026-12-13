@@ -11,6 +11,9 @@ import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../auth/services/auth_service.dart';
 import '../../budget/models/budget_models.dart';
+import '../../notifications/models/notification_models.dart';
+import '../../notifications/state/notification_store.dart';
+import '../../notifications/widgets/notification_preferences_sheet.dart';
 import '../../profile/state/profile_store.dart';
 import '../../profile/widgets/password_management_sheet.dart';
 import '../../profile/widgets/profile_avatar.dart';
@@ -60,17 +63,48 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  int _enabledNotificationCount(NotificationPreferences prefs) {
+    var count = 0;
+    for (final type in NotificationType.values) {
+      if (prefs.isEnabledFor(type)) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  Future<void> _openNotificationPreferences(
+    NotificationStore notificationStore,
+  ) async {
+    final updated = await showNotificationPreferencesSheet(
+      context,
+      currentPreferences: notificationStore.preferences,
+    );
+    if (updated != null) {
+      notificationStore.updatePreferences(updated);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final authService = AuthServiceScope.of(context);
     final profileStore = _resolveProfileStore(context);
+    final notificationStore = NotificationStoreScope.maybeOf(context);
     final canPop = Navigator.of(context).canPop();
 
+    final listenables = <Listenable>[
+      profileStore,
+      if (notificationStore != null) notificationStore,
+    ];
+
     return AnimatedBuilder(
-      animation: profileStore,
+      animation: Listenable.merge(listenables),
       builder: (context, _) {
         final profile = profileStore.resolveProfile(authService.currentUser);
         final prefs = profileStore.preferences;
+        final enabledNotifCount = notificationStore == null
+            ? null
+            : _enabledNotificationCount(notificationStore.preferences);
 
         return Scaffold(
           key: _scaffoldKey,
@@ -179,6 +213,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   child: Column(
                     children: [
+                      if (notificationStore != null) ...[
+                        SettingsPreferenceRow.chevron(
+                          icon: Icons.notifications_active_outlined,
+                          title: 'Notification Preferences',
+                          subtitle:
+                              'Budget, spending, shopping, and price alert toggles',
+                          trailingText:
+                              '$enabledNotifCount/${NotificationType.values.length} on',
+                          onTap: () =>
+                              _openNotificationPreferences(notificationStore),
+                        ),
+                        const Divider(height: 1),
+                      ],
                       SettingsPreferenceRow.chevron(
                         icon: Icons.calendar_view_month_outlined,
                         title: 'Default Budget Period',
