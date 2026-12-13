@@ -2,6 +2,8 @@ import '../../../core/constants/app_routes.dart';
 import '../../budget/data/sample_budget_data.dart';
 import '../../budget/models/budget_models.dart';
 import '../../budget/utils/budget_calculator.dart';
+import '../../shopping_list/models/shopping_list_models.dart';
+import '../../shopping_list/utils/shopping_list_calculator.dart';
 import '../models/notification_models.dart';
 
 /// Builds grounded, deduplicated notifications from actual app state.
@@ -136,5 +138,92 @@ class NotificationGenerator {
     }
 
     return const [];
+  }
+
+  static List<AppNotification> buildShoppingListReminders({
+    required List<ShoppingListItem> items,
+    required BudgetPlan plan,
+    required List<BudgetExpense> expenses,
+    required DateTime referenceDate,
+  }) {
+    final totals = ShoppingListCalculator.calculateTotals(items);
+    if (totals.unpurchasedCount == 0) {
+      return const [];
+    }
+
+    final checkPeriod = plan.monthlyLimit != null
+        ? BudgetPeriod.monthly
+        : (plan.weeklyLimit != null
+            ? BudgetPeriod.weekly
+            : BudgetPeriod.daily);
+    final budgetSummary = BudgetCalculator.summarizePeriod(
+      plan: plan,
+      expenses: expenses,
+      period: checkPeriod,
+      referenceDate: referenceDate,
+    );
+    final comparison = ShoppingListCalculator.compareWithBudget(
+      totals: totals,
+      budgetSummary: budgetSummary,
+    );
+
+    final itemText =
+        '${totals.unpurchasedCount} ${totals.unpurchasedCount == 1 ? 'item' : 'items'}';
+    final costText = totals.estimatedUnpurchasedCost > 0
+        ? ' (Est. ${SampleBudgetData.formatPeso(totals.estimatedUnpurchasedCost)})'
+        : '';
+    final budgetWarning = comparison.exceedsBudget
+        ? ' Planned total exceeds remaining ${checkPeriod.label.toLowerCase()} budget by '
+            '${SampleBudgetData.formatPeso(comparison.shortfallAmount)}.'
+        : '';
+
+    return [
+      AppNotification(
+        id: 'notif-shopping-pending',
+        dedupeKey: '${shoppingPrefix}pending',
+        type: NotificationType.shoppingList,
+        severity: comparison.exceedsBudget
+            ? NotificationSeverity.warning
+            : NotificationSeverity.info,
+        title: comparison.exceedsBudget
+            ? 'Shopping list exceeds budget'
+            : 'Shopping list reminder',
+        message: 'You still have $itemText left to buy$costText.$budgetWarning',
+        createdAt: referenceDate,
+        actionLabel: 'Open Shopping List',
+        actionRoute: AppRoutes.shoppingList,
+      ),
+    ];
+  }
+
+  /// Creates a price change alert ONLY from an actual verified [PriceUpdateEvent].
+  static AppNotification? buildPriceChangeNotification(
+    PriceUpdateEvent event,
+  ) {
+    if (!event.hasMeaningfulChange) {
+      return null;
+    }
+
+    final direction = event.isPriceDrop ? 'dropped' : 'increased';
+    final diffText = SampleBudgetData.formatPeso(event.difference);
+    final oldText = SampleBudgetData.formatPeso(event.previousPrice);
+    final newText = SampleBudgetData.formatPeso(event.newPrice);
+
+    return AppNotification(
+      id: 'notif-price-${event.productId}-${event.updatedAt.millisecondsSinceEpoch}',
+      dedupeKey:
+          'price-change:${event.productId}:${event.storeName}:${event.newPrice.round()}',
+      type: NotificationType.priceChange,
+      severity: event.isPriceDrop
+          ? NotificationSeverity.info
+          : NotificationSeverity.warning,
+      title: '${event.productName} price $direction',
+      message:
+          '${event.storeName} updated from $oldText to $newText (${event.isPriceDrop ? 'save' : '+'} $diffText).',
+      createdAt: event.updatedAt,
+      actionLabel: 'Compare Prices',
+      actionRoute: AppRoutes.compare,
+      actionArgument: event.productId,
+    );
   }
 }

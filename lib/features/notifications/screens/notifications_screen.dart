@@ -10,7 +10,9 @@ import '../../../core/widgets/hamburger_menu_button.dart';
 import '../../../core/widgets/tipido_icon.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
+import '../../budget/state/budget_store.dart';
 import '../../home/widgets/dashboard_states.dart';
+import '../../shopping_list/state/shopping_list_store.dart';
 import '../models/notification_models.dart';
 import '../state/notification_store.dart';
 import '../widgets/notification_card.dart';
@@ -30,11 +32,55 @@ class NotificationsScreen extends StatefulWidget {
 class _NotificationsScreenState extends State<NotificationsScreen> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   NotificationStore? _localStore;
+  BudgetStore? _subscribedBudgetStore;
+  ShoppingListStore? _subscribedShoppingStore;
+  NotificationStore? _activeNotificationStore;
   NotificationType? _typeFilter;
   bool _unreadOnly = false;
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final notificationStore = _resolveStore(context);
+    final budgetStore = BudgetStoreScope.maybeOf(context);
+    final shoppingStore = ShoppingListStoreScope.maybeOf(context);
+
+    if (_subscribedBudgetStore != budgetStore) {
+      _subscribedBudgetStore?.removeListener(_syncAppNotifications);
+      _subscribedBudgetStore = budgetStore;
+      _subscribedBudgetStore?.addListener(_syncAppNotifications);
+    }
+    if (_subscribedShoppingStore != shoppingStore) {
+      _subscribedShoppingStore?.removeListener(_syncAppNotifications);
+      _subscribedShoppingStore = shoppingStore;
+      _subscribedShoppingStore?.addListener(_syncAppNotifications);
+    }
+    _activeNotificationStore = notificationStore;
+    _syncAppNotifications(notify: false);
+  }
+
+  void _syncAppNotifications({bool notify = true}) {
+    final notificationStore = _activeNotificationStore;
+    final budgetStore = _subscribedBudgetStore;
+    final shoppingStore = _subscribedShoppingStore;
+    if (notificationStore == null) {
+      return;
+    }
+    if (budgetStore != null && shoppingStore != null) {
+      notificationStore.syncFromAppState(
+        budgetStore: budgetStore,
+        shoppingListStore: shoppingStore,
+        notify: notify,
+      );
+    } else if (budgetStore != null) {
+      notificationStore.syncBudgetNotifications(budgetStore, notify: notify);
+    }
+  }
+
+  @override
   void dispose() {
+    _subscribedBudgetStore?.removeListener(_syncAppNotifications);
+    _subscribedShoppingStore?.removeListener(_syncAppNotifications);
     _localStore?.dispose();
     super.dispose();
   }

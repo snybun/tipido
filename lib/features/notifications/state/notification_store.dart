@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_routes.dart';
 import '../../budget/state/budget_store.dart';
+import '../../shopping_list/state/shopping_list_store.dart';
 import '../models/notification_models.dart';
 import '../utils/notification_generator.dart';
 
@@ -106,6 +107,7 @@ class NotificationStore extends ChangeNotifier {
   void replaceGeneratedGroup({
     required String dedupePrefix,
     required List<AppNotification> generated,
+    bool notify = true,
   }) {
     var changed = false;
     final activeKeys = generated.map((item) => item.dedupeKey).toSet();
@@ -146,7 +148,7 @@ class NotificationStore extends ChangeNotifier {
       }
     }
 
-    if (changed) {
+    if (changed && notify) {
       notifyListeners();
     }
   }
@@ -208,7 +210,10 @@ class NotificationStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  void syncBudgetNotifications(BudgetStore budgetStore) {
+  void syncBudgetNotifications(
+    BudgetStore budgetStore, {
+    bool notify = true,
+  }) {
     final limitReminders = NotificationGenerator.buildBudgetLimitReminders(
       plan: budgetStore.plan,
       expenses: budgetStore.expenses,
@@ -217,6 +222,7 @@ class NotificationStore extends ChangeNotifier {
     replaceGeneratedGroup(
       dedupePrefix: NotificationGenerator.budgetLimitPrefix,
       generated: limitReminders,
+      notify: notify,
     );
 
     final spendingReminders = NotificationGenerator.buildSpendingReminders(
@@ -227,7 +233,50 @@ class NotificationStore extends ChangeNotifier {
     replaceGeneratedGroup(
       dedupePrefix: NotificationGenerator.spendingPrefix,
       generated: spendingReminders,
+      notify: notify,
     );
+  }
+
+  void syncShoppingNotifications({
+    required ShoppingListStore shoppingListStore,
+    required BudgetStore budgetStore,
+    bool notify = true,
+  }) {
+    final shoppingReminders = NotificationGenerator.buildShoppingListReminders(
+      items: shoppingListStore.items,
+      plan: budgetStore.plan,
+      expenses: budgetStore.expenses,
+      referenceDate: budgetStore.referenceDate,
+    );
+    replaceGeneratedGroup(
+      dedupePrefix: NotificationGenerator.shoppingPrefix,
+      generated: shoppingReminders,
+      notify: notify,
+    );
+  }
+
+  void syncFromAppState({
+    required BudgetStore budgetStore,
+    required ShoppingListStore shoppingListStore,
+    bool notify = true,
+  }) {
+    syncBudgetNotifications(budgetStore, notify: notify);
+    syncShoppingNotifications(
+      shoppingListStore: shoppingListStore,
+      budgetStore: budgetStore,
+      notify: notify,
+    );
+  }
+
+  /// Records a verified price change update when live/updated price data arrives.
+  bool recordPriceUpdate(PriceUpdateEvent event) {
+    final notification = NotificationGenerator.buildPriceChangeNotification(
+      event,
+    );
+    if (notification == null) {
+      return false;
+    }
+    return upsertNotification(notification);
   }
 }
 
