@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/services/firestore_client.dart';
+import '../../expenses/services/expense_data_service.dart';
 import '../data/sample_budget_data.dart';
 import '../models/budget_models.dart';
 import '../services/budget_data_service.dart';
@@ -11,9 +12,11 @@ class BudgetStore extends ChangeNotifier {
     List<BudgetExpense>? initialExpenses,
     DateTime? referenceDate,
     BudgetDataService? budgetDataService,
+    ExpenseDataService? expenseDataService,
   })  : _referenceDate = _dateOnly(referenceDate ?? DateTime.now()),
         _plan = initialPlan ?? SampleBudgetData.defaultPlan,
         _budgetDataService = budgetDataService,
+        _expenseDataService = expenseDataService,
         _expenses = List<BudgetExpense>.from(
           initialExpenses ??
               SampleBudgetData.initialExpenses(referenceDate ?? DateTime.now()),
@@ -24,6 +27,7 @@ class BudgetStore extends ChangeNotifier {
 
   final DateTime _referenceDate;
   final BudgetDataService? _budgetDataService;
+  final ExpenseDataService? _expenseDataService;
   BudgetPlan _plan;
   final List<BudgetExpense> _expenses;
   int _expenseCounter = 1;
@@ -49,19 +53,35 @@ class BudgetStore extends ChangeNotifier {
   }
 
   Future<void> loadBudgetFromCloud(String uid) async {
-    final service = _budgetDataService;
-    if (service == null || !service.isAvailable) {
+    final budgetService = _budgetDataService;
+    final expenseService = _expenseDataService;
+    final canFetchBudget = budgetService != null && budgetService.isAvailable;
+    final canFetchExpenses =
+        expenseService != null && expenseService.isAvailable;
+    if (!canFetchBudget && !canFetchExpenses) {
       return;
     }
+
     _activeUid = uid.trim();
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final remotePlan = await service.fetchBudgetPlan(_activeUid!);
-      if (remotePlan != null) {
-        _plan = remotePlan;
+      if (canFetchBudget) {
+        final remotePlan = await budgetService.fetchBudgetPlan(_activeUid!);
+        if (remotePlan != null) {
+          _plan = remotePlan;
+        }
+      }
+      if (canFetchExpenses) {
+        final remoteExpenses =
+            await expenseService.fetchUserExpenses(_activeUid!);
+        if (remoteExpenses.isNotEmpty) {
+          _expenses
+            ..clear()
+            ..addAll(remoteExpenses);
+        }
       }
     } on FirestoreFailure catch (error) {
       _errorMessage = error.message;
@@ -69,6 +89,16 @@ class BudgetStore extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  void clearOnSignOut() {
+    _activeUid = null;
+    _errorMessage = null;
+    _plan = SampleBudgetData.defaultPlan;
+    _expenses
+      ..clear()
+      ..addAll(SampleBudgetData.initialExpenses(_referenceDate));
+    notifyListeners();
   }
 
   void _persistPlanIfConnected() {
@@ -147,6 +177,21 @@ class BudgetStore extends ChangeNotifier {
     );
     _expenses.insert(0, expense);
     notifyListeners();
+    _persistExpenseIfConnected(expense);
+  }
+
+  void _persistExpenseIfConnected(BudgetExpense expense) {
+    final service = _expenseDataService;
+    final uid = _activeUid;
+    if (service == null || !service.isAvailable || uid == null || uid.isEmpty) {
+      return;
+    }
+    service.saveExpense(uid: uid, expense: expense).catchError((Object error) {
+      if (error is FirestoreFailure) {
+        _errorMessage = error.message;
+        notifyListeners();
+      }
+    });
   }
 
   bool updateExpense({
@@ -166,7 +211,7 @@ class BudgetStore extends ChangeNotifier {
       return false;
     }
     final trimmedNote = note?.trim();
-    _expenses[index] = _expenses[index].copyWith(
+    final updated = _expenses[index].copyWith(
       title: trimmed,
       amount: amount,
       category: category,
@@ -174,7 +219,9 @@ class BudgetStore extends ChangeNotifier {
       note: trimmedNote == null || trimmedNote.isEmpty ? null : trimmedNote,
       clearNote: trimmedNote == null || trimmedNote.isEmpty,
     );
+    _expenses[index] = updated;
     notifyListeners();
+    _persistExpenseIfConnected(updated);
     return true;
   }
 
@@ -183,6 +230,16 @@ class BudgetStore extends ChangeNotifier {
     _expenses.removeWhere((item) => item.id == id);
     if (_expenses.length != before) {
       notifyListeners();
+      final service = _expenseDataService;
+      final uid = _activeUid;
+      if (service != null && service.isAvailable && uid != null && uid.isNotEmpty) {
+        service.deleteExpense(uid: uid, expenseId: id).catchError((Object error) {
+          if (error is FirestoreFailure) {
+            _errorMessage = error.message;
+            notifyListeners();
+          }
+        });
+      }
     }
   }
 
@@ -192,6 +249,7 @@ class BudgetStore extends ChangeNotifier {
     }
     _expenses.insert(0, expense);
     notifyListeners();
+    _persistExpenseIfConnected(expense);
   }
 }
 
