@@ -1,11 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_radius.dart';
+import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/hamburger_menu_button.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/tipido_card.dart';
+import '../../../core/widgets/tipido_icon.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../auth/services/auth_service.dart';
 import '../data/sample_dashboard_data.dart';
@@ -94,6 +99,15 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).pushNamed(AppRoutes.compare);
   }
 
+  Future<void> _handleRefresh() async {
+    setState(() => _isLoading = true);
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (!mounted) {
+      return;
+    }
+    setState(() => _isLoading = false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = AuthServiceScope.of(context).currentUser;
@@ -107,15 +121,52 @@ class _HomeScreenState extends State<HomeScreen> {
       key: _scaffoldKey,
       backgroundColor: AppColors.bgPrimary,
       drawer: const TipidoNavigationDrawer(currentRoute: AppRoutes.home),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.lg,
-            AppSpacing.xl,
-            AppSpacing.xxl,
+      floatingActionButton: GestureDetector(
+        onTap: _openCompare,
+        child: Container(
+          height: 46,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          decoration: const BoxDecoration(
+            color: AppColors.accentPrimary,
+            borderRadius: AppRadius.full,
+            boxShadow: AppShadows.buttonAccent,
           ),
-          children: [
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const TipidoIcon(
+                AppAssets.iconCategories,
+                size: TipidoIconSizes.sm,
+                color: AppColors.textOnAccent,
+              ),
+              AppSpacing.hXs,
+              Text(
+                'Compare',
+                style: AppTextStyles.labelButton.copyWith(
+                  color: AppColors.textOnAccent,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: RefreshIndicator(
+          color: AppColors.accentPrimary,
+          backgroundColor: AppColors.bgSurfaceElevated,
+          onRefresh: _handleRefresh,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.lg,
+              AppSpacing.xl,
+              96,
+            ),
+            children: [
             DashboardHeader(
               user: user,
               leading: HamburgerMenuButton(
@@ -306,6 +357,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 }
