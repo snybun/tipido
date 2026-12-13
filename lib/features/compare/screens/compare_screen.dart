@@ -12,6 +12,7 @@ import '../../../core/widgets/tipido_icon.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../../core/widgets/tipido_text_field.dart';
+import '../../home/widgets/dashboard_states.dart';
 import '../data/sample_comparison_data.dart';
 import '../models/comparison_models.dart';
 import '../utils/price_comparison_calculator.dart';
@@ -240,7 +241,19 @@ class _CompareScreenState extends State<CompareScreen> {
                 ),
               ),
             ],
-            if (activeProduct != null) ...[
+            if (activeProduct == null) ...[
+              AppSpacing.vLg,
+              DashboardEmptyState(
+                title: 'No matching products to compare',
+                message:
+                    'Try searching another sample product name or clear your search.',
+                actionLabel: 'Clear search',
+                onActionPressed: () {
+                  _searchController.clear();
+                  setState(() => _searchQuery = '');
+                },
+              ),
+            ] else ...[
               AppSpacing.vSm,
               ComparisonFilterBar(
                 sortOption: _sortOption,
@@ -264,6 +277,14 @@ class _CompareScreenState extends State<CompareScreen> {
               if (summary.hasComparablePrices) ...[
                 AppSpacing.vSm,
                 ComparisonSummaryCard(summary: summary),
+              ] else ...[
+                AppSpacing.vSm,
+                const DashboardEmptyState(
+                  title: 'No comparable prices available',
+                  message:
+                      'Store price data is currently missing for this sample item, so lowest price and savings cannot be calculated.',
+                  icon: Icons.price_change_outlined,
+                ),
               ],
               AppSpacing.vLg,
               SectionHeader(
@@ -271,26 +292,39 @@ class _CompareScreenState extends State<CompareScreen> {
                 actionLabel: 'Sorted by ${_sortOption.label.toLowerCase()}',
               ),
               AppSpacing.vSm,
-              for (final listing in listings) ...[
-                StoreListingCard(
-                  listing: listing,
-                  isCheapest: PriceComparisonCalculator.isCheapestListing(
-                    listing,
-                    lowestPrice,
+              if (listings.isEmpty)
+                DashboardEmptyState(
+                  title: 'No matching store listings',
+                  message: _inStockOnly
+                      ? 'All matching stores are currently marked out of stock.'
+                      : 'No store listings are available for this product yet.',
+                  actionLabel: _inStockOnly ? 'Show all stores' : null,
+                  onActionPressed: _inStockOnly
+                      ? () => setState(() => _inStockOnly = false)
+                      : null,
+                  icon: Icons.storefront_outlined,
+                )
+              else
+                for (final listing in listings) ...[
+                  StoreListingCard(
+                    listing: listing,
+                    isCheapest: PriceComparisonCalculator.isCheapestListing(
+                      listing,
+                      lowestPrice,
+                    ),
+                    differenceFromLowest:
+                        PriceComparisonCalculator.priceDifferenceFromLowest(
+                      listing,
+                      lowestPrice,
+                    ),
+                    savingsVsHighest:
+                        PriceComparisonCalculator.savingsComparedToHighest(
+                      listing,
+                      highestPrice,
+                    ),
                   ),
-                  differenceFromLowest:
-                      PriceComparisonCalculator.priceDifferenceFromLowest(
-                    listing,
-                    lowestPrice,
-                  ),
-                  savingsVsHighest:
-                      PriceComparisonCalculator.savingsComparedToHighest(
-                    listing,
-                    highestPrice,
-                  ),
-                ),
-                AppSpacing.vSm,
-              ],
+                  AppSpacing.vSm,
+                ],
             ],
           ],
         ),

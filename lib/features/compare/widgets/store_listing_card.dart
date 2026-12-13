@@ -28,8 +28,14 @@ class StoreListingCard extends StatelessWidget {
         ? SampleComparisonData.formatPeso(listing.samplePrice!)
         : 'Price unavailable';
 
+    final cardStyle = !listing.hasValidPrice
+        ? TipidoCardStyle.inset
+        : isCheapest
+            ? TipidoCardStyle.accentTint
+            : TipidoCardStyle.raised;
+
     return TipidoCard(
-      style: isCheapest ? TipidoCardStyle.accentTint : TipidoCardStyle.raised,
+      style: cardStyle,
       padding: AppSpacing.cardCompactPadding,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
