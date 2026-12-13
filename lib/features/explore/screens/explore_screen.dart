@@ -13,13 +13,20 @@ import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../../core/widgets/tipido_text_field.dart';
 import '../../home/widgets/dashboard_states.dart';
 import '../data/sample_products_data.dart';
+import '../services/recent_searches_store.dart';
 import '../utils/product_filter.dart';
 import '../widgets/explore_category_card.dart';
 import '../widgets/product_card.dart';
+import '../widgets/recent_searches_section.dart';
 import '../widgets/search_suggestions_panel.dart';
 
 class ExploreScreen extends StatefulWidget {
-  const ExploreScreen({super.key});
+  const ExploreScreen({
+    super.key,
+    this.recentSearchesStore,
+  });
+
+  final RecentSearchesStore? recentSearchesStore;
 
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
@@ -32,6 +39,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
   String _searchQuery = '';
   String? _selectedCategoryId;
   bool _showSuggestions = false;
+
+  RecentSearchesStore get _recentStore =>
+      widget.recentSearchesStore ?? RecentSearchesStore.instance;
 
   @override
   void dispose() {
@@ -54,14 +64,42 @@ class _ExploreScreenState extends State<ExploreScreen> {
     });
   }
 
-  void _applySuggestion(String value) {
-    _searchController.text = value;
-    _searchController.selection = TextSelection.collapsed(offset: value.length);
+  void _submitSearch(String value) {
+    final trimmed = value.trim();
+    if (trimmed.isNotEmpty) {
+      _recentStore.add(trimmed);
+    }
     setState(() {
-      _searchQuery = value.trim();
+      _searchQuery = trimmed;
+      _showSuggestions = false;
+    });
+  }
+
+  void _applySuggestion(String value) {
+    final trimmed = value.trim();
+    _searchController.text = trimmed;
+    _searchController.selection =
+        TextSelection.collapsed(offset: trimmed.length);
+    if (trimmed.isNotEmpty) {
+      _recentStore.add(trimmed);
+    }
+    setState(() {
+      _searchQuery = trimmed;
       _showSuggestions = false;
     });
     _searchFocusNode.unfocus();
+  }
+
+  void _removeRecentSearch(String query) {
+    setState(() {
+      _recentStore.remove(query);
+    });
+  }
+
+  void _clearRecentSearches() {
+    setState(() {
+      _recentStore.clear();
+    });
   }
 
   void _clearSearch() {
@@ -141,6 +179,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               hintText: 'Search categories or products...',
               textInputAction: TextInputAction.search,
               onChanged: _handleSearchChanged,
+              onSubmitted: _submitSearch,
               prefixIcon: const TipidoIcon(
                 AppAssets.iconSearch,
                 size: TipidoIconSizes.sm,
@@ -163,6 +202,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
               SearchSuggestionsPanel(
                 suggestions: suggestions,
                 onSelect: _applySuggestion,
+              ),
+            ] else if (_searchQuery.isEmpty &&
+                _recentStore.searches.isNotEmpty) ...[
+              AppSpacing.vMd,
+              RecentSearchesSection(
+                searches: _recentStore.searches,
+                onSelect: _applySuggestion,
+                onRemove: _removeRecentSearch,
+                onClearAll: _clearRecentSearches,
               ),
             ],
             AppSpacing.vLg,
