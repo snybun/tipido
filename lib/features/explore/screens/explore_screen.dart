@@ -273,7 +273,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 crossAxisCount: 2,
                 mainAxisSpacing: AppSpacing.sm,
                 crossAxisSpacing: AppSpacing.sm,
-                mainAxisExtent: 140,
+                mainAxisExtent: 128,
               ),
               itemBuilder: (_, index) {
                 final category = SampleProductsData.categories[index];
