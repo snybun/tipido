@@ -42,6 +42,10 @@ class AppTheme {
       ),
       scaffoldBackgroundColor: AppColors.bgPrimary,
       dividerColor: AppColors.borderSubtle,
+      iconTheme: const IconThemeData(
+        color: AppColors.textPrimary,
+        size: 24,
+      ),
       appBarTheme: const AppBarTheme(
         centerTitle: true,
         elevation: 0,
