@@ -100,7 +100,9 @@ class _HomeScreenState extends State<HomeScreen> {
               leading: HamburgerMenuButton(
                 onPressed: () => _scaffoldKey.currentState?.openDrawer(),
               ),
-              onNotificationsPressed: () {},
+              onNotificationsPressed: () {
+                Navigator.of(context).pushNamed(AppRoutes.notifications);
+              },
             ),
             AppSpacing.vMd,
             DashboardSearchBar(

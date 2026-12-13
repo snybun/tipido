@@ -121,6 +121,45 @@ class TipidoNavigationDrawer extends StatelessWidget {
     return 'TS';
   }
 
+  Future<void> _handleDestinationTap(
+    BuildContext context,
+    TipidoDrawerItemData item,
+  ) async {
+    final navigator = Navigator.of(context);
+    final authService = AuthServiceScope.of(context);
+
+    navigator.pop();
+
+    if (item.isDestructive) {
+      if (onLogout != null) {
+        onLogout!.call();
+        return;
+      }
+      try {
+        await authService.signOut();
+      } catch (_) {
+        // Still route to login if Firebase is not configured yet.
+      }
+      navigator.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
+      return;
+    }
+
+    if (item.route == currentRoute) {
+      return;
+    }
+
+    if (onNavigate != null) {
+      onNavigate!.call(item.route);
+      return;
+    }
+
+    if (item.route == AppRoutes.home) {
+      navigator.pushNamedAndRemoveUntil(AppRoutes.home, (_) => false);
+    } else {
+      navigator.pushReplacementNamed(item.route);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = AuthServiceScope.of(context).currentUser;
@@ -234,14 +273,7 @@ class TipidoNavigationDrawer extends StatelessWidget {
                       return _DrawerNavTile(
                         item: item,
                         isActive: isActive,
-                        onTap: () {
-                          Navigator.of(context).pop();
-                          if (item.isDestructive) {
-                            onLogout?.call();
-                          } else {
-                            onNavigate?.call(item.route);
-                          }
-                        },
+                        onTap: () => _handleDestinationTap(context, item),
                       );
                     },
                   ),
