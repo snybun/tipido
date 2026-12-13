@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/auth/screens/forgot_password_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
+import '../../features/explore/screens/explore_screen.dart';
 import '../../features/home/initial_screen.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/settings/theme_preview_screen.dart';
@@ -44,12 +45,7 @@ class AppRouter {
       case AppRoutes.explore:
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const FeaturePlaceholderScreen(
-            title: 'Explore',
-            subtitle:
-                'Browse everyday products and categories in the upcoming products phase.',
-            route: AppRoutes.explore,
-          ),
+          builder: (_) => const ExploreScreen(),
         );
       case AppRoutes.compare:
         return MaterialPageRoute<void>(

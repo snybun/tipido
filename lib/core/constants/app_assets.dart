@@ -22,4 +22,10 @@ class AppAssets {
   static const String iconPantry = 'assets/icons/icon_pantry.svg';
   static const String iconDairy = 'assets/icons/icon_dairy.svg';
   static const String iconHomeCare = 'assets/icons/icon_home_care.svg';
+  static const String iconPersonalCare = 'assets/icons/icon_personal_care.svg';
+  static const String iconHousehold = 'assets/icons/icon_household.svg';
+  static const String iconSchoolSupplies =
+      'assets/icons/icon_school_supplies.svg';
+  static const String iconFoodBeverages =
+      'assets/icons/icon_food_beverages.svg';
 }
