@@ -66,11 +66,16 @@ class _BudgetScreenState extends State<BudgetScreen> {
     return AnimatedBuilder(
       animation: store,
       builder: (context, _) {
-        final dailyExpenses = BudgetCalculator.filterDailyExpenses(
+        final periodExpenses = BudgetCalculator.filterExpensesForPeriod(
           store.expenses,
+          _selectedPeriod,
           store.referenceDate,
         );
-        final dailyLimit = store.plan.dailyLimit;
+        final periodLimit = store.plan.limitFor(_selectedPeriod);
+        final windowLabel = BudgetCalculator.windowLabelForPeriod(
+          _selectedPeriod,
+          store.referenceDate,
+        );
 
         return Scaffold(
           key: _scaffoldKey,
@@ -143,15 +148,15 @@ class _BudgetScreenState extends State<BudgetScreen> {
                       ),
                       AppSpacing.vXs,
                       Text(
-                        dailyLimit != null
-                            ? SampleBudgetData.formatPeso(dailyLimit)
+                        periodLimit != null
+                            ? SampleBudgetData.formatPeso(periodLimit)
                             : 'Not set',
                         style: AppTextStyles.heading1,
                       ),
                       AppSpacing.vXxs,
                       Text(
-                        '${BudgetCalculator.dailyWindowLabel(store.referenceDate)} · '
-                        '${dailyExpenses.length} expense${dailyExpenses.length == 1 ? '' : 's'} today',
+                        '$windowLabel · '
+                        '${periodExpenses.length} expense${periodExpenses.length == 1 ? '' : 's'}',
                         style: AppTextStyles.bodySmall,
                       ),
                     ],

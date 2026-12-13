@@ -115,4 +115,113 @@ class BudgetCalculator {
     }
     return bars;
   }
+
+  static bool isInSameMonth(DateTime date, DateTime referenceDate) {
+    return date.year == referenceDate.year && date.month == referenceDate.month;
+  }
+
+  static List<BudgetExpense> filterMonthlyExpenses(
+    List<BudgetExpense> expenses,
+    DateTime referenceDate,
+  ) {
+    return expenses.where((e) => isInSameMonth(e.date, referenceDate)).toList()
+      ..sort((a, b) => b.date.compareTo(a.date));
+  }
+
+  static String monthlyWindowLabel(DateTime referenceDate) {
+    return '${SampleBudgetData.monthShortName(referenceDate.month)} ${referenceDate.year}';
+  }
+
+  static String monthlyTimeRemainingLabel(DateTime referenceDate) {
+    final lastDay = DateTime(referenceDate.year, referenceDate.month + 1, 0).day;
+    final daysLeft = lastDay - referenceDate.day;
+    if (daysLeft <= 0) {
+      return 'Last day this month';
+    }
+    return '$daysLeft day${daysLeft == 1 ? '' : 's'} left';
+  }
+
+  static List<BudgetHistoryBar> buildMonthlyHistoryBars(
+    List<BudgetExpense> expenses,
+    DateTime referenceDate, {
+    int months = 6,
+  }) {
+    final bars = <BudgetHistoryBar>[];
+    for (var offset = months - 1; offset >= 0; offset--) {
+      final monthDate = DateTime(
+        referenceDate.year,
+        referenceDate.month - offset,
+        1,
+      );
+      final total = expenses
+          .where((e) => isInSameMonth(e.date, monthDate))
+          .fold<double>(0, (sum, e) => sum + e.amount);
+      bars.add(
+        BudgetHistoryBar(
+          label: SampleBudgetData.monthShortName(monthDate.month),
+          amount: total,
+          isCurrent: offset == 0,
+        ),
+      );
+    }
+    return bars;
+  }
+
+  static List<BudgetExpense> filterExpensesForPeriod(
+    List<BudgetExpense> expenses,
+    BudgetPeriod period,
+    DateTime referenceDate,
+  ) {
+    switch (period) {
+      case BudgetPeriod.daily:
+        return filterDailyExpenses(expenses, referenceDate);
+      case BudgetPeriod.weekly:
+        return filterWeeklyExpenses(expenses, referenceDate);
+      case BudgetPeriod.monthly:
+        return filterMonthlyExpenses(expenses, referenceDate);
+    }
+  }
+
+  static String windowLabelForPeriod(
+    BudgetPeriod period,
+    DateTime referenceDate,
+  ) {
+    switch (period) {
+      case BudgetPeriod.daily:
+        return dailyWindowLabel(referenceDate);
+      case BudgetPeriod.weekly:
+        return weeklyWindowLabel(referenceDate);
+      case BudgetPeriod.monthly:
+        return monthlyWindowLabel(referenceDate);
+    }
+  }
+
+  static String timeRemainingForPeriod(
+    BudgetPeriod period,
+    DateTime referenceDate,
+  ) {
+    switch (period) {
+      case BudgetPeriod.daily:
+        return dailyTimeRemainingLabel();
+      case BudgetPeriod.weekly:
+        return weeklyTimeRemainingLabel(referenceDate);
+      case BudgetPeriod.monthly:
+        return monthlyTimeRemainingLabel(referenceDate);
+    }
+  }
+
+  static List<BudgetHistoryBar> buildHistoryBarsForPeriod(
+    List<BudgetExpense> expenses,
+    BudgetPeriod period,
+    DateTime referenceDate,
+  ) {
+    switch (period) {
+      case BudgetPeriod.daily:
+        return buildDailyHistoryBars(expenses, referenceDate);
+      case BudgetPeriod.weekly:
+        return buildWeeklyHistoryBars(expenses, referenceDate);
+      case BudgetPeriod.monthly:
+        return buildMonthlyHistoryBars(expenses, referenceDate);
+    }
+  }
 }
