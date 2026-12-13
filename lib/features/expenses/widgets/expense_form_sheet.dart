@@ -8,6 +8,7 @@ import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_text_field.dart';
 import '../../budget/data/sample_budget_data.dart';
 import '../models/expense_models.dart';
+import '../utils/expense_validators.dart';
 import 'expense_category_picker.dart';
 
 Future<ExpenseDraft?> showExpenseFormSheet(
@@ -51,6 +52,9 @@ class _ExpenseFormSheetContentState extends State<_ExpenseFormSheetContent> {
   late final TextEditingController _noteController;
   late ExpenseCategory _selectedCategory;
   late DateTime _selectedDate;
+  String? _titleError;
+  String? _amountError;
+  String? _dateError;
 
   bool get _isEditing => widget.existingExpense != null;
 
@@ -97,18 +101,28 @@ class _ExpenseFormSheetContentState extends State<_ExpenseFormSheetContent> {
   }
 
   void _submit() {
-    final title = _titleController.text.trim();
-    final parsed = double.tryParse(
-      _amountController.text.trim().replaceAll(',', ''),
+    final validation = ExpenseValidators.validateAll(
+      rawTitle: _titleController.text,
+      rawAmount: _amountController.text,
+      date: _selectedDate,
+      referenceDate: widget.referenceDate,
     );
-    if (title.isEmpty || parsed == null || parsed <= 0) {
+
+    if (!validation.isValid) {
+      setState(() {
+        _titleError = validation.titleError;
+        _amountError = validation.amountError;
+        _dateError = validation.dateError;
+      });
       return;
     }
 
+    final parsedAmount = ExpenseValidators.parseAmount(_amountController.text)!;
+
     Navigator.of(context).pop(
       ExpenseDraft(
-        title: title,
-        amount: parsed,
+        title: _titleController.text.trim(),
+        amount: parsedAmount,
         category: _selectedCategory,
         date: _selectedDate,
         note: _noteController.text.trim().isEmpty
@@ -167,16 +181,28 @@ class _ExpenseFormSheetContentState extends State<_ExpenseFormSheetContent> {
                 controller: _titleController,
                 label: 'Product or expense name',
                 hintText: 'e.g. 1L Milk or Grocery Run',
+                errorText: _titleError,
                 textInputAction: TextInputAction.next,
+                onChanged: (_) {
+                  if (_titleError != null) {
+                    setState(() => _titleError = null);
+                  }
+                },
               ),
               AppSpacing.vSm,
               TipidoTextField(
                 controller: _amountController,
                 label: 'Price (₱)',
                 hintText: 'e.g. 185',
+                errorText: _amountError,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 textInputAction: TextInputAction.next,
+                onChanged: (_) {
+                  if (_amountError != null) {
+                    setState(() => _amountError = null);
+                  }
+                },
               ),
               AppSpacing.vMd,
               ExpenseCategoryPicker(
@@ -236,6 +262,15 @@ class _ExpenseFormSheetContentState extends State<_ExpenseFormSheetContent> {
                   ),
                 ],
               ),
+              if (_dateError != null) ...[
+                AppSpacing.vXs,
+                Text(
+                  _dateError!,
+                  style: AppTextStyles.captionMicro.copyWith(
+                    color: AppColors.statusDanger,
+                  ),
+                ),
+              ],
               AppSpacing.vSm,
               TipidoTextField(
                 controller: _noteController,
