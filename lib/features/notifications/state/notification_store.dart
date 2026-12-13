@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_routes.dart';
+import '../../budget/state/budget_store.dart';
 import '../models/notification_models.dart';
+import '../utils/notification_generator.dart';
 
 class NotificationStore extends ChangeNotifier {
   NotificationStore({
@@ -204,6 +206,28 @@ class NotificationStore extends ChangeNotifier {
     _dismissedKeys.add(_notifications[index].dedupeKey);
     _notifications.removeAt(index);
     notifyListeners();
+  }
+
+  void syncBudgetNotifications(BudgetStore budgetStore) {
+    final limitReminders = NotificationGenerator.buildBudgetLimitReminders(
+      plan: budgetStore.plan,
+      expenses: budgetStore.expenses,
+      referenceDate: budgetStore.referenceDate,
+    );
+    replaceGeneratedGroup(
+      dedupePrefix: NotificationGenerator.budgetLimitPrefix,
+      generated: limitReminders,
+    );
+
+    final spendingReminders = NotificationGenerator.buildSpendingReminders(
+      plan: budgetStore.plan,
+      expenses: budgetStore.expenses,
+      referenceDate: budgetStore.referenceDate,
+    );
+    replaceGeneratedGroup(
+      dedupePrefix: NotificationGenerator.spendingPrefix,
+      generated: spendingReminders,
+    );
   }
 }
 
