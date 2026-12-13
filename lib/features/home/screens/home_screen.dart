@@ -8,6 +8,7 @@ import '../data/sample_dashboard_data.dart';
 import '../widgets/budget_overview_card.dart';
 import '../widgets/dashboard_header.dart';
 import '../widgets/dashboard_search_bar.dart';
+import '../widgets/spending_summary_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -72,9 +73,27 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
             AppSpacing.vMd,
-            BudgetOverviewCard(
-              summary: SampleDashboardData.budgetSummary,
-              onTap: () => Navigator.of(context).pushNamed(AppRoutes.budget),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: BudgetOverviewCard(
+                      summary: SampleDashboardData.budgetSummary,
+                      onTap: () =>
+                          Navigator.of(context).pushNamed(AppRoutes.budget),
+                    ),
+                  ),
+                  AppSpacing.hSm,
+                  Expanded(
+                    child: SpendingSummaryCard(
+                      summary: SampleDashboardData.budgetSummary,
+                      onTap: () =>
+                          Navigator.of(context).pushNamed(AppRoutes.expenses),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
