@@ -42,29 +42,67 @@ class ShoppingItemCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (item.imageAsset != null)
-            ClipRRect(
-              borderRadius: AppRadius.small,
-              child: SvgPicture.asset(
-                item.imageAsset!,
-                width: 48,
-                height: 48,
-              ),
-            )
-          else
-            Container(
-              width: 48,
-              height: 48,
-              decoration: const BoxDecoration(
-                color: AppColors.accentSoft,
-                borderRadius: AppRadius.small,
-              ),
-              child: const Icon(
-                Icons.shopping_bag_outlined,
-                size: 22,
-                color: AppColors.textAccent,
+          Tooltip(
+            message: item.isPurchased
+                ? 'Mark ${item.name} as unpurchased'
+                : 'Mark ${item.name} as purchased',
+            child: InkWell(
+              onTap: onTogglePurchased,
+              borderRadius: AppRadius.full,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 10, right: 6),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 140),
+                  width: 24,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    color: item.isPurchased
+                        ? AppColors.accentPrimary
+                        : AppColors.bgSurface,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: item.isPurchased
+                          ? AppColors.accentPrimary
+                          : AppColors.borderSubtle,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: item.isPurchased
+                      ? const Icon(
+                          Icons.check_rounded,
+                          size: 15,
+                          color: AppColors.textOnAccent,
+                        )
+                      : null,
+                ),
               ),
             ),
+          ),
+          Opacity(
+            opacity: item.isPurchased ? 0.55 : 1.0,
+            child: item.imageAsset != null
+                ? ClipRRect(
+                    borderRadius: AppRadius.small,
+                    child: SvgPicture.asset(
+                      item.imageAsset!,
+                      width: 44,
+                      height: 44,
+                    ),
+                  )
+                : Container(
+                    width: 44,
+                    height: 44,
+                    decoration: const BoxDecoration(
+                      color: AppColors.accentSoft,
+                      borderRadius: AppRadius.small,
+                    ),
+                    child: const Icon(
+                      Icons.shopping_bag_outlined,
+                      size: 20,
+                      color: AppColors.textAccent,
+                    ),
+                  ),
+          ),
           AppSpacing.hSm,
           Expanded(
             child: Column(
@@ -81,6 +119,12 @@ class ShoppingItemCard extends StatelessWidget {
                             item.name,
                             style: AppTextStyles.bodyMedium.copyWith(
                               fontWeight: AppFontWeights.semiBold,
+                              color: item.isPurchased
+                                  ? AppColors.textSecondary
+                                  : AppColors.textPrimary,
+                              decoration: item.isPurchased
+                                  ? TextDecoration.lineThrough
+                                  : TextDecoration.none,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -140,7 +184,12 @@ class ShoppingItemCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: item.hasValidPrice
                             ? AppTextStyles.labelButton.copyWith(
-                                color: AppColors.textPrimary,
+                                color: item.isPurchased
+                                    ? AppColors.textSecondary
+                                    : AppColors.textPrimary,
+                                decoration: item.isPurchased
+                                    ? TextDecoration.lineThrough
+                                    : TextDecoration.none,
                               )
                             : AppTextStyles.captionMicro,
                       ),
