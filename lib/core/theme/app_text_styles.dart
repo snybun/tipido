@@ -74,6 +74,28 @@ class AppTextStyles {
     color: AppColors.textSecondary,
   );
 
+  // Semantic heading & label helpers used across Tipido screens
+  static const TextStyle screenTitle = heading1;
+  static const TextStyle sectionTitle = heading3;
+  static const TextStyle cardTitle = heading3;
+  static const TextStyle priceDisplay = displayLarge;
+
+  static const TextStyle eyebrow = TextStyle(
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    height: 14 / 11,
+    letterSpacing: 0.6,
+    color: AppColors.textSecondary,
+  );
+
+  static const TextStyle accentEyebrow = TextStyle(
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    height: 14 / 11,
+    letterSpacing: 0.6,
+    color: AppColors.textAccent,
+  );
+
   static TextTheme get textTheme => const TextTheme(
         displayLarge: displayLarge,
         displayMedium: heading1,
