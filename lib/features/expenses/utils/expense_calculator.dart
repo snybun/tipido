@@ -99,4 +99,25 @@ class ExpenseCalculator {
       );
     }).toList();
   }
+
+  static double calculateDailySpending(
+    List<BudgetExpense> expenses,
+    DateTime referenceDate,
+  ) {
+    final todayItems = BudgetCalculator.filterDailyExpenses(
+      expenses,
+      referenceDate,
+    );
+    return BudgetCalculator.calculateTotalSpending(todayItems);
+  }
+
+  static int countDailyExpenses(
+    List<BudgetExpense> expenses,
+    DateTime referenceDate,
+  ) {
+    return BudgetCalculator.filterDailyExpenses(
+      expenses,
+      referenceDate,
+    ).length;
+  }
 }

@@ -16,6 +16,7 @@ import '../models/expense_models.dart';
 import '../utils/expense_calculator.dart';
 import '../widgets/expense_form_sheet.dart';
 import '../widgets/expense_history_tile.dart';
+import '../widgets/spending_overview_row.dart';
 
 class ExpenseTrackerScreen extends StatefulWidget {
   const ExpenseTrackerScreen({
@@ -133,6 +134,14 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
       animation: store,
       builder: (context, _) {
         final expenses = store.expenses;
+        final dailyTotal = ExpenseCalculator.calculateDailySpending(
+          expenses,
+          store.referenceDate,
+        );
+        final dailyCount = ExpenseCalculator.countDailyExpenses(
+          expenses,
+          store.referenceDate,
+        );
         final groupedExpenses = ExpenseCalculator.groupExpensesByDate(
           expenses,
           store.referenceDate,
@@ -189,6 +198,11 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
                       onPressed: () => _openAddExpense(store),
                     ),
                   ],
+                ),
+                AppSpacing.vMd,
+                SpendingOverviewRow(
+                  dailyTotal: dailyTotal,
+                  dailyCount: dailyCount,
                 ),
                 AppSpacing.vMd,
                 TipidoPrimaryButton(
