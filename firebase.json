@@ -5,5 +5,25 @@
   },
   "storage": {
     "rules": "storage.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "tipido-a3428",
+          "appId": "1:187698281181:android:f6d2f9759876d069527934",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "tipido-a3428",
+          "configurations": {
+            "android": "1:187698281181:android:f6d2f9759876d069527934",
+            "ios": "1:187698281181:ios:8ac2927c5fa753f1527934"
+          }
+        }
+      }
+    }
   }
 }

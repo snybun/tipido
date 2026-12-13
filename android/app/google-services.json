@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "187698281181",
+    "project_id": "tipido-a3428",
+    "storage_bucket": "tipido-a3428.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:187698281181:android:f6d2f9759876d069527934",
+        "android_client_info": {
+          "package_name": "com.tipido.tipido"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBDkXT4Ani-QCWZRVkdqM5DpbUaFij10B4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
