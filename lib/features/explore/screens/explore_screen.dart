@@ -13,11 +13,13 @@ import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../../core/widgets/tipido_text_field.dart';
 import '../../home/widgets/dashboard_states.dart';
 import '../data/sample_products_data.dart';
+import '../models/product.dart';
 import '../services/recent_searches_store.dart';
 import '../utils/product_filter.dart';
 import '../widgets/explore_category_card.dart';
 import '../widgets/explore_filter_bar.dart';
 import '../widgets/product_card.dart';
+import '../widgets/product_sort_sheet.dart';
 import '../widgets/recent_searches_section.dart';
 import '../widgets/search_suggestions_panel.dart';
 
@@ -40,6 +42,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   String _searchQuery = '';
   String? _selectedCategoryId;
   bool _onlyBestSavings = false;
+  ProductSortOption _sortOption = ProductSortOption.featured;
   bool _showSuggestions = false;
 
   RecentSearchesStore get _recentStore =>
@@ -118,8 +121,19 @@ class _ExploreScreenState extends State<ExploreScreen> {
       _searchQuery = '';
       _selectedCategoryId = null;
       _onlyBestSavings = false;
+      _sortOption = ProductSortOption.featured;
       _showSuggestions = false;
     });
+  }
+
+  void _openSortSheet() {
+    ProductSortSheet.show(
+      context,
+      selectedOption: _sortOption,
+      onSelected: (option) {
+        setState(() => _sortOption = option);
+      },
+    );
   }
 
   @override
@@ -129,6 +143,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
       query: _searchQuery,
       categoryId: _selectedCategoryId,
       onlyBestSavings: _onlyBestSavings,
+      sortOption: _sortOption,
     );
     final suggestions = _showSuggestions
         ? ProductFilter.buildSuggestions(
@@ -265,7 +280,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
               title: selectedCategory == null
                   ? 'All Sample Products (${visibleProducts.length})'
                   : 'Browse · ${selectedCategory.name} (${visibleProducts.length})',
-              actionLabel: 'Sample prices',
+              actionLabel: 'Sort: ${_sortOption.label}',
+              onActionPressed: _openSortSheet,
             ),
             AppSpacing.vSm,
             if (visibleProducts.isEmpty)
