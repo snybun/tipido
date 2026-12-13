@@ -1,23 +1,96 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/services/firestore_client.dart';
 import '../../compare/models/comparison_models.dart';
 import '../../explore/data/sample_products_data.dart';
 import '../../explore/models/product.dart';
 import '../data/sample_shopping_list_data.dart';
 import '../models/shopping_list_models.dart';
+import '../services/shopping_list_data_service.dart';
 import '../utils/shopping_price_resolver.dart';
 
 class ShoppingListStore extends ChangeNotifier {
   ShoppingListStore({
     List<ShoppingListItem>? initialItems,
-  }) : _items = List<ShoppingListItem>.from(
+    ShoppingListDataService? dataService,
+  })  : _dataService = dataService,
+        _items = List<ShoppingListItem>.from(
           initialItems ?? SampleShoppingListData.initialItems(),
         );
 
+  final ShoppingListDataService? _dataService;
   final List<ShoppingListItem> _items;
   int _customCounter = 1;
+  String? _activeUid;
+  bool _isLoading = false;
+  String? _errorMessage;
 
   List<ShoppingListItem> get items => List.unmodifiable(_items);
+  String? get activeUid => _activeUid;
+  bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
+
+  Future<void> loadFromCloud(String uid) async {
+    final service = _dataService;
+    if (service == null || !service.isAvailable) {
+      return;
+    }
+    _activeUid = uid.trim();
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final remote = await service.fetchItems(_activeUid!);
+      if (remote.isNotEmpty) {
+        _items
+          ..clear()
+          ..addAll(remote);
+      }
+    } on FirestoreFailure catch (error) {
+      _errorMessage = error.message;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void clearOnSignOut() {
+    _activeUid = null;
+    _errorMessage = null;
+    _items
+      ..clear()
+      ..addAll(SampleShoppingListData.initialItems());
+    notifyListeners();
+  }
+
+  void _syncItemIfConnected(ShoppingListItem item) {
+    final service = _dataService;
+    final uid = _activeUid;
+    if (service == null || !service.isAvailable || uid == null || uid.isEmpty) {
+      return;
+    }
+    service.upsertItem(uid: uid, item: item).catchError((Object error) {
+      if (error is FirestoreFailure) {
+        _errorMessage = error.message;
+        notifyListeners();
+      }
+    });
+  }
+
+  void _deleteItemIfConnected(String itemId) {
+    final service = _dataService;
+    final uid = _activeUid;
+    if (service == null || !service.isAvailable || uid == null || uid.isEmpty) {
+      return;
+    }
+    service.deleteItem(uid: uid, itemId: itemId).catchError((Object error) {
+      if (error is FirestoreFailure) {
+        _errorMessage = error.message;
+        notifyListeners();
+      }
+    });
+  }
 
   List<ShoppingListItem> get unpurchasedItems =>
       List.unmodifiable(_items.where((item) => !item.isPurchased));
@@ -48,6 +121,7 @@ class ShoppingListStore extends ChangeNotifier {
       final updated = existing.copyWith(quantity: existing.quantity + safeQty);
       _items[existingIndex] = updated;
       notifyListeners();
+      _syncItemIfConnected(updated);
       return updated;
     }
 
@@ -68,6 +142,7 @@ class ShoppingListStore extends ChangeNotifier {
     );
     _items.insert(0, item);
     notifyListeners();
+    _syncItemIfConnected(item);
     return item;
   }
 
@@ -84,6 +159,7 @@ class ShoppingListStore extends ChangeNotifier {
       final updated = existing.copyWith(quantity: existing.quantity + safeQty);
       _items[existingIndex] = updated;
       notifyListeners();
+      _syncItemIfConnected(updated);
       return updated;
     }
 
@@ -102,6 +178,7 @@ class ShoppingListStore extends ChangeNotifier {
     );
     _items.insert(0, item);
     notifyListeners();
+    _syncItemIfConnected(item);
     return item;
   }
 
@@ -129,6 +206,7 @@ class ShoppingListStore extends ChangeNotifier {
     );
     _items.insert(0, item);
     notifyListeners();
+    _syncItemIfConnected(item);
     return item;
   }
 
@@ -137,14 +215,20 @@ class ShoppingListStore extends ChangeNotifier {
     _items.removeWhere((item) => item.id == id);
     if (_items.length != before) {
       notifyListeners();
+      _deleteItemIfConnected(id);
     }
   }
 
   void removePurchased() {
-    final before = _items.length;
+    final toRemove =
+        _items.where((item) => item.isPurchased).map((e) => e.id).toList();
+    if (toRemove.isEmpty) {
+      return;
+    }
     _items.removeWhere((item) => item.isPurchased);
-    if (_items.length != before) {
-      notifyListeners();
+    notifyListeners();
+    for (final id in toRemove) {
+      _deleteItemIfConnected(id);
     }
   }
 
@@ -152,8 +236,12 @@ class ShoppingListStore extends ChangeNotifier {
     if (_items.isEmpty) {
       return;
     }
+    final ids = _items.map((e) => e.id).toList();
     _items.clear();
     notifyListeners();
+    for (final id in ids) {
+      _deleteItemIfConnected(id);
+    }
   }
 
   void setQuantity(String id, int quantity) {
@@ -165,8 +253,10 @@ class ShoppingListStore extends ChangeNotifier {
     if (_items[index].quantity == clamped) {
       return;
     }
-    _items[index] = _items[index].copyWith(quantity: clamped);
+    final updated = _items[index].copyWith(quantity: clamped);
+    _items[index] = updated;
     notifyListeners();
+    _syncItemIfConnected(updated);
   }
 
   void incrementQuantity(String id) {
@@ -174,8 +264,10 @@ class ShoppingListStore extends ChangeNotifier {
     if (index == -1) {
       return;
     }
-    _items[index] = _items[index].copyWith(quantity: _items[index].quantity + 1);
+    final updated = _items[index].copyWith(quantity: _items[index].quantity + 1);
+    _items[index] = updated;
     notifyListeners();
+    _syncItemIfConnected(updated);
   }
 
   void decrementQuantity(String id) {
@@ -183,8 +275,10 @@ class ShoppingListStore extends ChangeNotifier {
     if (index == -1 || _items[index].quantity <= 1) {
       return;
     }
-    _items[index] = _items[index].copyWith(quantity: _items[index].quantity - 1);
+    final updated = _items[index].copyWith(quantity: _items[index].quantity - 1);
+    _items[index] = updated;
     notifyListeners();
+    _syncItemIfConnected(updated);
   }
 
   void setPurchased(String id, bool isPurchased) {
@@ -192,8 +286,10 @@ class ShoppingListStore extends ChangeNotifier {
     if (index == -1 || _items[index].isPurchased == isPurchased) {
       return;
     }
-    _items[index] = _items[index].copyWith(isPurchased: isPurchased);
+    final updated = _items[index].copyWith(isPurchased: isPurchased);
+    _items[index] = updated;
     notifyListeners();
+    _syncItemIfConnected(updated);
   }
 
   void togglePurchased(String id) {
@@ -202,8 +298,10 @@ class ShoppingListStore extends ChangeNotifier {
       return;
     }
     final current = _items[index];
-    _items[index] = current.copyWith(isPurchased: !current.isPurchased);
+    final updated = current.copyWith(isPurchased: !current.isPurchased);
+    _items[index] = updated;
     notifyListeners();
+    _syncItemIfConnected(updated);
   }
 }
 
