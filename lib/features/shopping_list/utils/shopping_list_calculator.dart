@@ -1,3 +1,4 @@
+import '../../budget/models/budget_models.dart';
 import '../models/shopping_list_models.dart';
 
 class ShoppingListCalculator {
@@ -58,6 +59,43 @@ class ShoppingListCalculator {
       estimatedPurchasedCost: estimatedPurchasedCost,
       unpricedItemCount: unpricedItemCount,
       unpricedUnpurchasedCount: unpricedUnpurchasedCount,
+    );
+  }
+
+  static ShoppingBudgetComparison compareWithBudget({
+    required ShoppingListTotals totals,
+    required BudgetPeriodSummary budgetSummary,
+  }) {
+    final plannedCost = totals.estimatedUnpurchasedCost;
+
+    if (!budgetSummary.hasBudget || budgetSummary.remainingBalance == null) {
+      return ShoppingBudgetComparison(
+        period: budgetSummary.period,
+        hasBudget: false,
+        budgetLimit: null,
+        currentExpenses: budgetSummary.totalExpenses,
+        availableBudgetBefore: null,
+        plannedShoppingCost: plannedCost,
+        remainingAfterPlanned: null,
+        exceedsBudget: false,
+        shortfallAmount: 0,
+      );
+    }
+
+    final availableBefore = budgetSummary.remainingBalance!;
+    final remainingAfter = availableBefore - plannedCost;
+    final exceeds = remainingAfter < 0;
+
+    return ShoppingBudgetComparison(
+      period: budgetSummary.period,
+      hasBudget: true,
+      budgetLimit: budgetSummary.limit,
+      currentExpenses: budgetSummary.totalExpenses,
+      availableBudgetBefore: availableBefore,
+      plannedShoppingCost: plannedCost,
+      remainingAfterPlanned: remainingAfter,
+      exceedsBudget: exceeds,
+      shortfallAmount: exceeds ? -remainingAfter : 0,
     );
   }
 }
