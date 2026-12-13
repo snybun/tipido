@@ -17,6 +17,8 @@ class ProductCard extends StatelessWidget {
     this.onTap,
     this.onAddToList,
     this.inListQuantity = 0,
+    this.isFavorite = false,
+    this.onToggleFavorite,
   });
 
   final Product product;
@@ -24,6 +26,8 @@ class ProductCard extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onAddToList;
   final int inListQuantity;
+  final bool isFavorite;
+  final VoidCallback? onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -128,6 +132,30 @@ class ProductCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    if (onToggleFavorite != null) ...[
+                      AppSpacing.hXs,
+                      IconButton(
+                        tooltip: isFavorite
+                            ? 'Remove ${product.name} from favorites'
+                            : 'Save ${product.name} to favorites',
+                        onPressed: onToggleFavorite,
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 28,
+                          minHeight: 28,
+                        ),
+                        icon: Icon(
+                          isFavorite
+                              ? Icons.bookmark_rounded
+                              : Icons.bookmark_border_rounded,
+                          size: 19,
+                          color: isFavorite
+                              ? AppColors.accentPrimary
+                              : AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
                     if (onAddToList != null) ...[
                       AppSpacing.hXs,
                       GestureDetector(

@@ -10,6 +10,7 @@ import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/tipido_card.dart';
 import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
+import '../../favorites/state/favorites_store.dart';
 import '../../shopping_list/state/shopping_list_store.dart';
 import '../data/sample_products_data.dart';
 import '../models/product.dart';
@@ -27,7 +28,9 @@ class ProductDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shoppingListStore = ShoppingListStoreScope.maybeOf(context);
+    final favoritesStore = FavoritesStoreScope.maybeOf(context);
     final inListQty = shoppingListStore?.quantityForProduct(product.id) ?? 0;
+    final isFavorite = favoritesStore?.isFavorite(product.id) ?? false;
     final category = SampleProductsData.categoryById(product.categoryId);
     final offers = product.sortedOffers;
     final lowestPrice = product.lowestPrice;
@@ -65,7 +68,37 @@ class ProductDetailsScreen extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                 ),
-                const SizedBox(width: 44),
+                if (favoritesStore != null)
+                  TipidoIconButton(
+                    tooltip: isFavorite
+                        ? 'Remove from favorites'
+                        : 'Save to favorites',
+                    icon: Icon(
+                      isFavorite
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_border_rounded,
+                      size: 20,
+                      color: isFavorite
+                          ? AppColors.accentPrimary
+                          : AppColors.textPrimary,
+                    ),
+                    onPressed: () {
+                      final saved = favoritesStore.toggleProduct(product);
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              saved
+                                  ? 'Saved ${product.name} to Favorites'
+                                  : 'Removed ${product.name} from Favorites',
+                            ),
+                          ),
+                        );
+                    },
+                  )
+                else
+                  const SizedBox(width: 44),
               ],
             ),
             AppSpacing.vLg,

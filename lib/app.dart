@@ -6,6 +6,7 @@ import 'core/navigation/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/services/auth_service.dart';
 import 'features/budget/state/budget_store.dart';
+import 'features/favorites/state/favorites_store.dart';
 import 'features/shopping_list/state/shopping_list_store.dart';
 
 class TipidoApp extends StatelessWidget {
@@ -14,6 +15,7 @@ class TipidoApp extends StatelessWidget {
     this.authService,
     this.budgetStore,
     this.shoppingListStore,
+    this.favoritesStore,
     this.initialRoute = AppRoutes.initial,
   });
 
@@ -21,10 +23,12 @@ class TipidoApp extends StatelessWidget {
   static final BudgetStore _defaultBudgetStore = BudgetStore();
   static final ShoppingListStore _defaultShoppingListStore =
       ShoppingListStore();
+  static final FavoritesStore _defaultFavoritesStore = FavoritesStore();
 
   final AuthService? authService;
   final BudgetStore? budgetStore;
   final ShoppingListStore? shoppingListStore;
+  final FavoritesStore? favoritesStore;
   final String initialRoute;
 
   @override
@@ -35,12 +39,15 @@ class TipidoApp extends StatelessWidget {
         store: budgetStore ?? _defaultBudgetStore,
         child: ShoppingListStoreScope(
           store: shoppingListStore ?? _defaultShoppingListStore,
-          child: MaterialApp(
-            title: AppConstants.appName,
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.lightTheme,
-            initialRoute: initialRoute,
-            onGenerateRoute: AppRouter.onGenerateRoute,
+          child: FavoritesStoreScope(
+            store: favoritesStore ?? _defaultFavoritesStore,
+            child: MaterialApp(
+              title: AppConstants.appName,
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.lightTheme,
+              initialRoute: initialRoute,
+              onGenerateRoute: AppRouter.onGenerateRoute,
+            ),
           ),
         ),
       ),

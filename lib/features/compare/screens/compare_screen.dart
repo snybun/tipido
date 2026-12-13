@@ -12,6 +12,7 @@ import '../../../core/widgets/tipido_icon.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../../core/widgets/tipido_text_field.dart';
+import '../../favorites/state/favorites_store.dart';
 import '../../home/widgets/dashboard_states.dart';
 import '../data/sample_comparison_data.dart';
 import '../models/comparison_models.dart';
@@ -41,7 +42,7 @@ class _CompareScreenState extends State<CompareScreen> {
   String _searchQuery = '';
   ComparisonSortOption _sortOption = ComparisonSortOption.lowestToHighest;
   bool _inStockOnly = false;
-  final Set<String> _savedProductIds = {};
+  FavoritesStore? _localFavoritesStore;
 
   @override
   void initState() {
@@ -54,17 +55,23 @@ class _CompareScreenState extends State<CompareScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _localFavoritesStore?.dispose();
     super.dispose();
   }
 
-  void _toggleSaved(String productId) {
-    setState(() {
-      if (_savedProductIds.contains(productId)) {
-        _savedProductIds.remove(productId);
-      } else {
-        _savedProductIds.add(productId);
-      }
-    });
+  FavoritesStore _resolveFavoritesStore(BuildContext context) {
+    final scoped = FavoritesStoreScope.maybeOf(context);
+    if (scoped != null) {
+      return scoped;
+    }
+    return _localFavoritesStore ??= FavoritesStore(initialFavorites: const []);
+  }
+
+  void _toggleSaved(FavoritesStore favoritesStore, ComparableProduct product) {
+    favoritesStore.toggleComparableProduct(product);
+    if (_localFavoritesStore != null) {
+      setState(() {});
+    }
   }
 
   void _selectProduct(ComparableProduct product) {
@@ -88,6 +95,7 @@ class _CompareScreenState extends State<CompareScreen> {
   @override
   Widget build(BuildContext context) {
     final canPop = Navigator.of(context).canPop();
+    final favoritesStore = _resolveFavoritesStore(context);
     final matchingProducts = _matchingProducts;
     final activeProduct = matchingProducts.any((p) => p.id == _selectedProduct.id)
         ? _selectedProduct
@@ -153,20 +161,20 @@ class _CompareScreenState extends State<CompareScreen> {
                 ),
                 TipidoIconButton(
                   tooltip: activeProduct != null &&
-                          _savedProductIds.contains(activeProduct.id)
+                          favoritesStore.isFavorite(activeProduct.id)
                       ? 'Remove from saved'
                       : 'Save product',
                   icon: TipidoIcon(
                     AppAssets.iconSaved,
                     size: 20,
                     color: activeProduct != null &&
-                            _savedProductIds.contains(activeProduct.id)
+                            favoritesStore.isFavorite(activeProduct.id)
                         ? AppColors.accentPrimary
                         : AppColors.textPrimary,
                   ),
                   onPressed: activeProduct == null
                       ? null
-                      : () => _toggleSaved(activeProduct.id),
+                      : () => _toggleSaved(favoritesStore, activeProduct),
                 ),
               ],
             ),
@@ -274,8 +282,8 @@ class _CompareScreenState extends State<CompareScreen> {
               AppSpacing.vMd,
               ComparisonProductCard(
                 product: activeProduct,
-                isSaved: _savedProductIds.contains(activeProduct.id),
-                onToggleSave: () => _toggleSaved(activeProduct.id),
+                isSaved: favoritesStore.isFavorite(activeProduct.id),
+                onToggleSave: () => _toggleSaved(favoritesStore, activeProduct),
                 lowestPrice: lowestPrice,
                 highestPrice: highestPrice,
                 potentialSavings: potentialSavings,
