@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/services/firebase_setup.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -10,7 +11,9 @@ import '../../../core/widgets/tipido_card.dart';
 import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../../core/widgets/tipido_text_field.dart';
+import '../services/auth_service.dart';
 import '../utils/auth_validators.dart';
+import '../widgets/auth_message_banner.dart';
 import '../widgets/password_text_field.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -26,6 +29,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   String? _emailError;
   String? _passwordError;
+  String? _formError;
 
   @override
   void dispose() {
@@ -44,19 +48,51 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() {
       _emailError = emailError;
       _passwordError = passwordError;
+      _formError = null;
     });
 
     return emailError == null && passwordError == null;
   }
 
-  void _handleSubmit() {
+  Future<void> _handleSubmit() async {
     if (!_validateInputs()) {
       return;
+    }
+
+    final authService = AuthServiceScope.of(context);
+    try {
+      await authService.signInWithEmail(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+      if (!mounted) {
+        return;
+      }
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        AppRoutes.home,
+        (_) => false,
+      );
+    } on AuthException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _formError = error.message;
+      });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _formError = 'Something went wrong while signing in. Please try again.';
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final authService = AuthServiceScope.of(context);
+
     return Scaffold(
       backgroundColor: AppColors.bgPrimary,
       body: SafeArea(
@@ -81,12 +117,26 @@ class _LoginScreenState extends State<LoginScreen> {
                   color: AppColors.textSecondary,
                 ),
               ),
+              if (!authService.isConfigured) ...[
+                AppSpacing.vMd,
+                const AuthMessageBanner(
+                  message: FirebaseSetup.missingConfigHint,
+                  type: AuthMessageType.warning,
+                ),
+              ],
               AppSpacing.vXl,
               TipidoCard(
                 style: TipidoCardStyle.raised,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (_formError != null) ...[
+                      AuthMessageBanner(
+                        message: _formError!,
+                        type: AuthMessageType.error,
+                      ),
+                      AppSpacing.vMd,
+                    ],
                     TipidoTextField(
                       controller: _emailController,
                       label: 'Email',
@@ -100,8 +150,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         color: AppColors.textSecondary,
                       ),
                       onChanged: (_) {
-                        if (_emailError != null) {
-                          setState(() => _emailError = null);
+                        if (_emailError != null || _formError != null) {
+                          setState(() {
+                            _emailError = null;
+                            _formError = null;
+                          });
                         }
                       },
                     ),
@@ -113,8 +166,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       errorText: _passwordError,
                       textInputAction: TextInputAction.done,
                       onChanged: (_) {
-                        if (_passwordError != null) {
-                          setState(() => _passwordError = null);
+                        if (_passwordError != null || _formError != null) {
+                          setState(() {
+                            _passwordError = null;
+                            _formError = null;
+                          });
                         }
                       },
                       onSubmitted: (_) => _handleSubmit(),
