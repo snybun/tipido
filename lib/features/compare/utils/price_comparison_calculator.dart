@@ -60,4 +60,15 @@ class PriceComparisonCalculator {
     );
     return total / priced.length;
   }
+
+  static double? priceDifferenceFromLowest(
+    StorePriceListing listing,
+    double? lowestPrice,
+  ) {
+    if (!listing.hasValidPrice || lowestPrice == null) {
+      return null;
+    }
+    final difference = listing.samplePrice! - lowestPrice;
+    return difference < 0 ? 0 : difference;
+  }
 }

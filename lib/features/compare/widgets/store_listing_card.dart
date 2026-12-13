@@ -11,9 +11,11 @@ class StoreListingCard extends StatelessWidget {
   const StoreListingCard({
     super.key,
     required this.listing,
+    this.differenceFromLowest,
   });
 
   final StorePriceListing listing;
+  final double? differenceFromLowest;
 
   @override
   Widget build(BuildContext context) {
@@ -50,11 +52,29 @@ class StoreListingCard extends StatelessWidget {
             ),
           ),
           AppSpacing.hSm,
-          Text(
-            priceText,
-            style: listing.hasValidPrice
-                ? AppTextStyles.heading3
-                : AppTextStyles.bodySmall,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                priceText,
+                style: listing.hasValidPrice
+                    ? AppTextStyles.heading3
+                    : AppTextStyles.bodySmall,
+              ),
+              if (differenceFromLowest != null) ...[
+                AppSpacing.vXxs,
+                Text(
+                  differenceFromLowest == 0
+                      ? 'Lowest price'
+                      : '+${SampleComparisonData.formatPeso(differenceFromLowest!)} vs lowest',
+                  style: AppTextStyles.captionMicro.copyWith(
+                    color: differenceFromLowest == 0
+                        ? AppColors.textAccent
+                        : AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ],
           ),
         ],
       ),

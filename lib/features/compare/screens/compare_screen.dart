@@ -241,7 +241,14 @@ class _CompareScreenState extends State<CompareScreen> {
               ),
               AppSpacing.vSm,
               for (final listing in listings) ...[
-                StoreListingCard(listing: listing),
+                StoreListingCard(
+                  listing: listing,
+                  differenceFromLowest:
+                      PriceComparisonCalculator.priceDifferenceFromLowest(
+                    listing,
+                    lowestPrice,
+                  ),
+                ),
                 AppSpacing.vSm,
               ],
             ],
