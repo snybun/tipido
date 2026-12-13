@@ -6,14 +6,15 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/hamburger_menu_button.dart';
 import '../../../core/widgets/section_header.dart';
-import '../../../core/widgets/tipido_card.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../budget/data/sample_budget_data.dart';
 import '../../budget/state/budget_store.dart';
+import '../../home/widgets/dashboard_states.dart';
 import '../models/expense_models.dart';
 import '../widgets/expense_form_sheet.dart';
+import '../widgets/expense_history_tile.dart';
 
 class ExpenseTrackerScreen extends StatefulWidget {
   const ExpenseTrackerScreen({
@@ -191,58 +192,28 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
                 ),
                 AppSpacing.vLg,
                 SectionHeader(
-                  title: 'Recorded Transactions (${expenses.length})',
+                  title: 'Expense History (${expenses.length})',
                 ),
                 AppSpacing.vSm,
-                for (final expense in expenses) ...[
-                  TipidoCard(
-                    style: TipidoCardStyle.raised,
-                    padding: AppSpacing.cardCompactPadding,
-                    onTap: () => _openEditExpense(store, expense),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                expense.title,
-                                style: AppTextStyles.bodyMedium,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Text(
-                                '${expense.category.label} · '
-                                '${SampleBudgetData.formatShortDate(expense.date, store.referenceDate)}',
-                                style: AppTextStyles.captionMicro,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Text(
-                          '-${SampleBudgetData.formatPeso(expense.amount)}',
-                          style: AppTextStyles.labelButton,
-                        ),
-                        IconButton(
-                          tooltip: 'Delete ${expense.title}',
-                          onPressed: () => _deleteExpense(store, expense),
-                          visualDensity: VisualDensity.compact,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 28,
-                            minHeight: 28,
-                          ),
-                          icon: const Icon(
-                            Icons.delete_outline_rounded,
-                            size: 18,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
+                if (expenses.isEmpty)
+                  DashboardEmptyState(
+                    title: 'No expenses recorded yet',
+                    message:
+                        'Add your first purchase to start tracking daily and monthly spending.',
+                    actionLabel: 'Record New Expense',
+                    onActionPressed: () => _openAddExpense(store),
+                    icon: Icons.receipt_long_outlined,
+                  )
+                else
+                  for (final expense in expenses) ...[
+                    ExpenseHistoryTile(
+                      expense: expense,
+                      referenceDate: store.referenceDate,
+                      onEdit: () => _openEditExpense(store, expense),
+                      onDelete: () => _deleteExpense(store, expense),
                     ),
-                  ),
-                  AppSpacing.vSm,
-                ],
+                    AppSpacing.vSm,
+                  ],
               ],
             ),
           ),
