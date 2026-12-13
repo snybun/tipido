@@ -16,6 +16,7 @@ import '../data/sample_products_data.dart';
 import '../utils/product_filter.dart';
 import '../widgets/explore_category_card.dart';
 import '../widgets/product_card.dart';
+import '../widgets/search_suggestions_panel.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -30,6 +31,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   final _searchFocusNode = FocusNode();
   String _searchQuery = '';
   String? _selectedCategoryId;
+  bool _showSuggestions = false;
 
   @override
   void dispose() {
@@ -48,13 +50,25 @@ class _ExploreScreenState extends State<ExploreScreen> {
   void _handleSearchChanged(String value) {
     setState(() {
       _searchQuery = value.trim();
+      _showSuggestions = _searchQuery.isNotEmpty;
     });
+  }
+
+  void _applySuggestion(String value) {
+    _searchController.text = value;
+    _searchController.selection = TextSelection.collapsed(offset: value.length);
+    setState(() {
+      _searchQuery = value.trim();
+      _showSuggestions = false;
+    });
+    _searchFocusNode.unfocus();
   }
 
   void _clearSearch() {
     _searchController.clear();
     setState(() {
       _searchQuery = '';
+      _showSuggestions = false;
     });
   }
 
@@ -63,6 +77,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     setState(() {
       _searchQuery = '';
       _selectedCategoryId = null;
+      _showSuggestions = false;
     });
   }
 
@@ -73,6 +88,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
       query: _searchQuery,
       categoryId: _selectedCategoryId,
     );
+    final suggestions = _showSuggestions
+        ? ProductFilter.buildSuggestions(
+            query: _searchQuery,
+            products: SampleProductsData.products,
+            categories: SampleProductsData.categories,
+          )
+        : const <String>[];
     final selectedCategory = _selectedCategoryId == null
         ? null
         : SampleProductsData.categoryById(_selectedCategoryId!);
@@ -136,6 +158,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       ),
                     ),
             ),
+            if (suggestions.isNotEmpty) ...[
+              AppSpacing.vXs,
+              SearchSuggestionsPanel(
+                suggestions: suggestions,
+                onSelect: _applySuggestion,
+              ),
+            ],
             AppSpacing.vLg,
             SectionHeader(
               title: 'Categories',
