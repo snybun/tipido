@@ -16,6 +16,7 @@ import '../data/sample_products_data.dart';
 import '../models/product.dart';
 import '../services/recent_searches_store.dart';
 import '../utils/product_filter.dart';
+import '../widgets/affordable_alternatives_section.dart';
 import '../widgets/explore_category_card.dart';
 import '../widgets/explore_filter_bar.dart';
 import '../widgets/product_card.dart';
@@ -155,6 +156,21 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final selectedCategory = _selectedCategoryId == null
         ? null
         : SampleProductsData.categoryById(_selectedCategoryId!);
+    final swapReference = visibleProducts.isNotEmpty
+        ? visibleProducts.firstWhere(
+            (product) => ProductFilter.findBudgetAlternatives(
+              product: product,
+              allProducts: SampleProductsData.products,
+            ).isNotEmpty,
+            orElse: () => visibleProducts.first,
+          )
+        : null;
+    final featuredAlternatives = swapReference == null
+        ? const <Product>[]
+        : ProductFilter.findBudgetAlternatives(
+            product: swapReference,
+            allProducts: SampleProductsData.products,
+          );
 
     return Scaffold(
       key: _scaffoldKey,
@@ -307,6 +323,19 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 ),
                 AppSpacing.vSm,
               ],
+            if (swapReference != null && featuredAlternatives.isNotEmpty) ...[
+              AppSpacing.vMd,
+              AffordableAlternativesSection(
+                currentProduct: swapReference,
+                alternatives: featuredAlternatives,
+                onSelectAlternative: (alternative) {
+                  Navigator.of(context).pushNamed(
+                    AppRoutes.productDetails,
+                    arguments: alternative,
+                  );
+                },
+              ),
+            ],
           ],
         ),
       ),

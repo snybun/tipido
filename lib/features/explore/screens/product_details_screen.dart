@@ -12,6 +12,8 @@ import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../data/sample_products_data.dart';
 import '../models/product.dart';
+import '../utils/product_filter.dart';
+import '../widgets/affordable_alternatives_section.dart';
 
 class ProductDetailsScreen extends StatelessWidget {
   const ProductDetailsScreen({
@@ -26,6 +28,10 @@ class ProductDetailsScreen extends StatelessWidget {
     final category = SampleProductsData.categoryById(product.categoryId);
     final offers = product.sortedOffers;
     final lowestPrice = product.lowestPrice;
+    final alternatives = ProductFilter.findBudgetAlternatives(
+      product: product,
+      allProducts: SampleProductsData.products,
+    );
 
     return Scaffold(
       backgroundColor: AppColors.bgPrimary,
@@ -133,6 +139,17 @@ class ProductDetailsScreen extends StatelessWidget {
               ),
               AppSpacing.vSm,
             ],
+            AppSpacing.vMd,
+            AffordableAlternativesSection(
+              currentProduct: product,
+              alternatives: alternatives,
+              onSelectAlternative: (alternative) {
+                Navigator.of(context).pushReplacementNamed(
+                  AppRoutes.productDetails,
+                  arguments: alternative,
+                );
+              },
+            ),
             AppSpacing.vMd,
             TipidoPrimaryButton(
               label: 'Compare Prices',
