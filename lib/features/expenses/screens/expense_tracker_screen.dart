@@ -13,6 +13,7 @@ import '../../budget/data/sample_budget_data.dart';
 import '../../budget/state/budget_store.dart';
 import '../../home/widgets/dashboard_states.dart';
 import '../models/expense_models.dart';
+import '../utils/expense_calculator.dart';
 import '../widgets/expense_form_sheet.dart';
 import '../widgets/expense_history_tile.dart';
 
@@ -132,6 +133,10 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
       animation: store,
       builder: (context, _) {
         final expenses = store.expenses;
+        final groupedExpenses = ExpenseCalculator.groupExpensesByDate(
+          expenses,
+          store.referenceDate,
+        );
 
         return Scaffold(
           key: _scaffoldKey,
@@ -205,14 +210,38 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
                     icon: Icons.receipt_long_outlined,
                   )
                 else
-                  for (final expense in expenses) ...[
-                    ExpenseHistoryTile(
-                      expense: expense,
-                      referenceDate: store.referenceDate,
-                      onEdit: () => _openEditExpense(store, expense),
-                      onDelete: () => _deleteExpense(store, expense),
+                  for (final group in groupedExpenses) ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            group.label,
+                            style: AppTextStyles.eyebrow,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        AppSpacing.hXs,
+                        Text(
+                          SampleBudgetData.formatPeso(group.dayTotal),
+                          style: AppTextStyles.captionMicro.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: AppFontWeights.semiBold,
+                          ),
+                        ),
+                      ],
                     ),
-                    AppSpacing.vSm,
+                    AppSpacing.vXs,
+                    for (final expense in group.expenses) ...[
+                      ExpenseHistoryTile(
+                        expense: expense,
+                        referenceDate: store.referenceDate,
+                        onEdit: () => _openEditExpense(store, expense),
+                        onDelete: () => _deleteExpense(store, expense),
+                      ),
+                      AppSpacing.vSm,
+                    ],
+                    AppSpacing.vXs,
                   ],
               ],
             ),
