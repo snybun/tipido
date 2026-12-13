@@ -56,6 +56,8 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
       animation: store,
       builder: (context, _) {
         final items = store.items;
+        final toBuyItems = store.unpurchasedItems;
+        final purchasedItems = store.purchasedItems;
 
         return Scaffold(
           key: _scaffoldKey,
@@ -115,14 +117,6 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                   ],
                 ),
                 AppSpacing.vMd,
-                SectionHeader(
-                  title: 'Items (${items.length})',
-                  actionLabel: 'Browse Explore',
-                  onActionPressed: () {
-                    Navigator.of(context).pushNamed(AppRoutes.explore);
-                  },
-                ),
-                AppSpacing.vSm,
                 if (items.isEmpty)
                   DashboardEmptyState(
                     title: 'Your shopping list is empty',
@@ -136,14 +130,50 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                     icon: Icons.shopping_cart_outlined,
                   )
                 else ...[
-                  for (final item in items) ...[
-                    ShoppingItemCard(
-                      item: item,
-                      onRemove: () => store.removeItem(item.id),
-                      onIncrement: () => store.incrementQuantity(item.id),
-                      onDecrement: () => store.decrementQuantity(item.id),
+                  SectionHeader(
+                    title: 'To Buy (${toBuyItems.length})',
+                    actionLabel: 'Browse Explore',
+                    onActionPressed: () {
+                      Navigator.of(context).pushNamed(AppRoutes.explore);
+                    },
+                  ),
+                  AppSpacing.vSm,
+                  if (toBuyItems.isEmpty)
+                    const DashboardEmptyState(
+                      title: 'All items purchased',
+                      message:
+                          'Everything on your shopping list has been marked as purchased.',
+                      icon: Icons.check_circle_outline_rounded,
+                    )
+                  else
+                    for (final item in toBuyItems) ...[
+                      ShoppingItemCard(
+                        item: item,
+                        onRemove: () => store.removeItem(item.id),
+                        onIncrement: () => store.incrementQuantity(item.id),
+                        onDecrement: () => store.decrementQuantity(item.id),
+                        onTogglePurchased: () => store.togglePurchased(item.id),
+                      ),
+                      AppSpacing.vSm,
+                    ],
+                  if (purchasedItems.isNotEmpty) ...[
+                    AppSpacing.vMd,
+                    SectionHeader(
+                      title: 'Purchased (${purchasedItems.length})',
+                      actionLabel: 'Clear purchased',
+                      onActionPressed: store.removePurchased,
                     ),
                     AppSpacing.vSm,
+                    for (final item in purchasedItems) ...[
+                      ShoppingItemCard(
+                        item: item,
+                        onRemove: () => store.removeItem(item.id),
+                        onIncrement: () => store.incrementQuantity(item.id),
+                        onDecrement: () => store.decrementQuantity(item.id),
+                        onTogglePurchased: () => store.togglePurchased(item.id),
+                      ),
+                      AppSpacing.vSm,
+                    ],
                   ],
                   AppSpacing.vMd,
                   TipidoPrimaryButton(

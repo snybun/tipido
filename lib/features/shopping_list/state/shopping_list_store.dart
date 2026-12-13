@@ -19,6 +19,12 @@ class ShoppingListStore extends ChangeNotifier {
 
   List<ShoppingListItem> get items => List.unmodifiable(_items);
 
+  List<ShoppingListItem> get unpurchasedItems =>
+      List.unmodifiable(_items.where((item) => !item.isPurchased));
+
+  List<ShoppingListItem> get purchasedItems =>
+      List.unmodifiable(_items.where((item) => item.isPurchased));
+
   int quantityForProduct(String productId) {
     for (final item in _items) {
       if (item.productId == productId && !item.isPurchased) {
@@ -178,6 +184,25 @@ class ShoppingListStore extends ChangeNotifier {
       return;
     }
     _items[index] = _items[index].copyWith(quantity: _items[index].quantity - 1);
+    notifyListeners();
+  }
+
+  void setPurchased(String id, bool isPurchased) {
+    final index = _items.indexWhere((item) => item.id == id);
+    if (index == -1 || _items[index].isPurchased == isPurchased) {
+      return;
+    }
+    _items[index] = _items[index].copyWith(isPurchased: isPurchased);
+    notifyListeners();
+  }
+
+  void togglePurchased(String id) {
+    final index = _items.indexWhere((item) => item.id == id);
+    if (index == -1) {
+      return;
+    }
+    final current = _items[index];
+    _items[index] = current.copyWith(isPurchased: !current.isPurchased);
     notifyListeners();
   }
 }
