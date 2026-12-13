@@ -14,6 +14,7 @@ import '../../budget/state/budget_store.dart';
 import '../../home/widgets/dashboard_states.dart';
 import '../models/expense_models.dart';
 import '../utils/expense_calculator.dart';
+import '../widgets/expense_category_summary_card.dart';
 import '../widgets/expense_form_sheet.dart';
 import '../widgets/expense_history_tile.dart';
 import '../widgets/spending_overview_row.dart';
@@ -33,6 +34,7 @@ class ExpenseTrackerScreen extends StatefulWidget {
 class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   BudgetStore? _localStore;
+  ExpenseCategory? _selectedCategory;
 
   @override
   void dispose() {
@@ -134,24 +136,18 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
       animation: store,
       builder: (context, _) {
         final expenses = store.expenses;
-        final dailyTotal = ExpenseCalculator.calculateDailySpending(
-          expenses,
-          store.referenceDate,
+        final filteredExpenses = ExpenseCalculator.filterExpenses(
+          expenses: expenses,
+          referenceDate: store.referenceDate,
+          categoryFilter: _selectedCategory,
         );
-        final dailyCount = ExpenseCalculator.countDailyExpenses(
-          expenses,
-          store.referenceDate,
-        );
-        final monthlyTotal = ExpenseCalculator.calculateMonthlySpending(
-          expenses,
-          store.referenceDate,
-        );
-        final monthlyCount = ExpenseCalculator.countMonthlyExpenses(
-          expenses,
-          store.referenceDate,
+        final metrics = ExpenseCalculator.summarizeMetrics(
+          allExpenses: expenses,
+          filteredExpenses: filteredExpenses,
+          referenceDate: store.referenceDate,
         );
         final groupedExpenses = ExpenseCalculator.groupExpensesByDate(
-          expenses,
+          filteredExpenses,
           store.referenceDate,
         );
 
@@ -209,10 +205,19 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
                 ),
                 AppSpacing.vMd,
                 SpendingOverviewRow(
-                  dailyTotal: dailyTotal,
-                  dailyCount: dailyCount,
-                  monthlyTotal: monthlyTotal,
-                  monthlyCount: monthlyCount,
+                  dailyTotal: metrics.dailyTotal,
+                  dailyCount: metrics.dailyCount,
+                  monthlyTotal: metrics.monthlyTotal,
+                  monthlyCount: metrics.monthlyCount,
+                ),
+                AppSpacing.vSm,
+                ExpenseCategorySummaryCard(
+                  categories: metrics.categorySummaries,
+                  filterLabel: _selectedCategory?.label ?? 'All Time',
+                  selectedCategory: _selectedCategory,
+                  onSelectCategory: (category) {
+                    setState(() => _selectedCategory = category);
+                  },
                 ),
                 AppSpacing.vMd,
                 TipidoPrimaryButton(
@@ -221,10 +226,15 @@ class _ExpenseTrackerScreenState extends State<ExpenseTrackerScreen> {
                 ),
                 AppSpacing.vLg,
                 SectionHeader(
-                  title: 'Expense History (${expenses.length})',
+                  title: 'Expense History (${filteredExpenses.length})',
+                  actionLabel:
+                      _selectedCategory != null ? 'Clear filter' : null,
+                  onActionPressed: _selectedCategory != null
+                      ? () => setState(() => _selectedCategory = null)
+                      : null,
                 ),
                 AppSpacing.vSm,
-                if (expenses.isEmpty)
+                if (filteredExpenses.isEmpty)
                   DashboardEmptyState(
                     title: 'No expenses recorded yet',
                     message:

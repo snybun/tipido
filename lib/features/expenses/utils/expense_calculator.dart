@@ -141,4 +141,31 @@ class ExpenseCalculator {
       referenceDate,
     ).length;
   }
+
+  static ExpenseSummaryMetrics summarizeMetrics({
+    required List<BudgetExpense> allExpenses,
+    required List<BudgetExpense> filteredExpenses,
+    required DateTime referenceDate,
+  }) {
+    final dailyItems = BudgetCalculator.filterDailyExpenses(
+      allExpenses,
+      referenceDate,
+    );
+    final monthlyItems = BudgetCalculator.filterMonthlyExpenses(
+      allExpenses,
+      referenceDate,
+    );
+
+    return ExpenseSummaryMetrics(
+      dailyTotal: BudgetCalculator.calculateTotalSpending(dailyItems),
+      dailyCount: dailyItems.length,
+      monthlyTotal: BudgetCalculator.calculateTotalSpending(monthlyItems),
+      monthlyCount: monthlyItems.length,
+      filteredTotal: BudgetCalculator.calculateTotalSpending(filteredExpenses),
+      filteredCount: filteredExpenses.length,
+      categorySummaries: BudgetCalculator.calculateCategoryBreakdown(
+        filteredExpenses,
+      ),
+    );
+  }
 }
