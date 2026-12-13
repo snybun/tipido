@@ -10,7 +10,10 @@ import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/tipido_icon.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
+import '../../../core/widgets/tipido_text_field.dart';
+import '../../home/widgets/dashboard_states.dart';
 import '../data/sample_products_data.dart';
+import '../utils/product_filter.dart';
 import '../widgets/explore_category_card.dart';
 import '../widgets/product_card.dart';
 
@@ -23,7 +26,17 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+  final _searchController = TextEditingController();
+  final _searchFocusNode = FocusNode();
+  String _searchQuery = '';
   String? _selectedCategoryId;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchFocusNode.dispose();
+    super.dispose();
+  }
 
   void _toggleCategory(String categoryId) {
     setState(() {
@@ -32,13 +45,34 @@ class _ExploreScreenState extends State<ExploreScreen> {
     });
   }
 
+  void _handleSearchChanged(String value) {
+    setState(() {
+      _searchQuery = value.trim();
+    });
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    setState(() {
+      _searchQuery = '';
+    });
+  }
+
+  void _resetFilters() {
+    _searchController.clear();
+    setState(() {
+      _searchQuery = '';
+      _selectedCategoryId = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final visibleProducts = _selectedCategoryId == null
-        ? SampleProductsData.products
-        : SampleProductsData.products
-            .where((product) => product.categoryId == _selectedCategoryId)
-            .toList();
+    final visibleProducts = ProductFilter.apply(
+      products: SampleProductsData.products,
+      query: _searchQuery,
+      categoryId: _selectedCategoryId,
+    );
     final selectedCategory = _selectedCategoryId == null
         ? null
         : SampleProductsData.categoryById(_selectedCategoryId!);
@@ -74,9 +108,33 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     AppAssets.iconSearch,
                     size: 20,
                   ),
-                  onPressed: () {},
+                  onPressed: () => _searchFocusNode.requestFocus(),
                 ),
               ],
+            ),
+            AppSpacing.vMd,
+            TipidoTextField(
+              controller: _searchController,
+              focusNode: _searchFocusNode,
+              hintText: 'Search categories or products...',
+              textInputAction: TextInputAction.search,
+              onChanged: _handleSearchChanged,
+              prefixIcon: const TipidoIcon(
+                AppAssets.iconSearch,
+                size: TipidoIconSizes.sm,
+                color: AppColors.textSecondary,
+              ),
+              suffixIcon: _searchQuery.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'Clear search',
+                      onPressed: _clearSearch,
+                      icon: const TipidoIcon(
+                        AppAssets.iconClose,
+                        size: TipidoIconSizes.sm,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
             ),
             AppSpacing.vLg,
             SectionHeader(
@@ -117,20 +175,29 @@ class _ExploreScreenState extends State<ExploreScreen> {
               actionLabel: 'Sample prices',
             ),
             AppSpacing.vSm,
-            for (final product in visibleProducts) ...[
-              ProductCard(
-                product: product,
-                categoryLabel:
-                    SampleProductsData.categoryById(product.categoryId)?.name,
-                onTap: () {
-                  Navigator.of(context).pushNamed(
-                    AppRoutes.productDetails,
-                    arguments: product,
-                  );
-                },
-              ),
-              AppSpacing.vSm,
-            ],
+            if (visibleProducts.isEmpty)
+              DashboardEmptyState(
+                title: 'No matching sample products',
+                message:
+                    'Try searching another product name, brand, or clear your active filter.',
+                actionLabel: 'Clear search',
+                onActionPressed: _resetFilters,
+              )
+            else
+              for (final product in visibleProducts) ...[
+                ProductCard(
+                  product: product,
+                  categoryLabel:
+                      SampleProductsData.categoryById(product.categoryId)?.name,
+                  onTap: () {
+                    Navigator.of(context).pushNamed(
+                      AppRoutes.productDetails,
+                      arguments: product,
+                    );
+                  },
+                ),
+                AppSpacing.vSm,
+              ],
           ],
         ),
       ),
