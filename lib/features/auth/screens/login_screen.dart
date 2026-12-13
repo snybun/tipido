@@ -10,6 +10,7 @@ import '../../../core/widgets/tipido_card.dart';
 import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../../core/widgets/tipido_text_field.dart';
+import '../utils/auth_validators.dart';
 import '../widgets/password_text_field.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -23,11 +24,35 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
+  String? _emailError;
+  String? _passwordError;
+
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  bool _validateInputs() {
+    final emailError = AuthValidators.validateEmail(_emailController.text);
+    final passwordError = AuthValidators.validateRequired(
+      _passwordController.text,
+      'Password',
+    );
+
+    setState(() {
+      _emailError = emailError;
+      _passwordError = passwordError;
+    });
+
+    return emailError == null && passwordError == null;
+  }
+
+  void _handleSubmit() {
+    if (!_validateInputs()) {
+      return;
+    }
   }
 
   @override
@@ -66,15 +91,33 @@ class _LoginScreenState extends State<LoginScreen> {
                       controller: _emailController,
                       label: 'Email',
                       hintText: 'name@example.com',
+                      errorText: _emailError,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
+                      prefixIcon: const Icon(
+                        Icons.mail_outline_rounded,
+                        size: 18,
+                        color: AppColors.textSecondary,
+                      ),
+                      onChanged: (_) {
+                        if (_emailError != null) {
+                          setState(() => _emailError = null);
+                        }
+                      },
                     ),
                     AppSpacing.vMd,
                     PasswordTextField(
                       controller: _passwordController,
                       label: 'Password',
                       hintText: 'Enter your password',
+                      errorText: _passwordError,
                       textInputAction: TextInputAction.done,
+                      onChanged: (_) {
+                        if (_passwordError != null) {
+                          setState(() => _passwordError = null);
+                        }
+                      },
+                      onSubmitted: (_) => _handleSubmit(),
                     ),
                     AppSpacing.vXs,
                     Align(
@@ -91,7 +134,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     AppSpacing.vMd,
                     TipidoPrimaryButton(
                       label: 'Log In',
-                      onPressed: () {},
+                      onPressed: _handleSubmit,
                     ),
                   ],
                 ),

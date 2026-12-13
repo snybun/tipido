@@ -9,6 +9,7 @@ import '../../../core/widgets/tipido_card.dart';
 import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../../core/widgets/tipido_text_field.dart';
+import '../utils/auth_validators.dart';
 import '../widgets/password_text_field.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -24,6 +25,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
+  String? _fullNameError;
+  String? _emailError;
+  String? _passwordError;
+
   @override
   void dispose() {
     _fullNameController.dispose();
@@ -31,6 +36,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  bool _validateInputs() {
+    final fullNameError = AuthValidators.validateFullName(
+      _fullNameController.text,
+    );
+    final emailError = AuthValidators.validateEmail(_emailController.text);
+    final passwordError = AuthValidators.validatePassword(
+      _passwordController.text,
+    );
+
+    setState(() {
+      _fullNameError = fullNameError;
+      _emailError = emailError;
+      _passwordError = passwordError;
+    });
+
+    return fullNameError == null &&
+        emailError == null &&
+        passwordError == null;
+  }
+
+  void _handleSubmit() {
+    if (!_validateInputs()) {
+      return;
+    }
   }
 
   @override
@@ -82,23 +113,51 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       controller: _fullNameController,
                       label: 'Full Name',
                       hintText: 'Alex Rivera',
+                      errorText: _fullNameError,
                       keyboardType: TextInputType.name,
                       textInputAction: TextInputAction.next,
+                      prefixIcon: const Icon(
+                        Icons.person_outline_rounded,
+                        size: 18,
+                        color: AppColors.textSecondary,
+                      ),
+                      onChanged: (_) {
+                        if (_fullNameError != null) {
+                          setState(() => _fullNameError = null);
+                        }
+                      },
                     ),
                     AppSpacing.vMd,
                     TipidoTextField(
                       controller: _emailController,
                       label: 'Email',
                       hintText: 'name@example.com',
+                      errorText: _emailError,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
+                      prefixIcon: const Icon(
+                        Icons.mail_outline_rounded,
+                        size: 18,
+                        color: AppColors.textSecondary,
+                      ),
+                      onChanged: (_) {
+                        if (_emailError != null) {
+                          setState(() => _emailError = null);
+                        }
+                      },
                     ),
                     AppSpacing.vMd,
                     PasswordTextField(
                       controller: _passwordController,
                       label: 'Password',
                       hintText: 'Create a password',
+                      errorText: _passwordError,
                       textInputAction: TextInputAction.next,
+                      onChanged: (_) {
+                        if (_passwordError != null) {
+                          setState(() => _passwordError = null);
+                        }
+                      },
                     ),
                     AppSpacing.vMd,
                     PasswordTextField(
@@ -106,11 +165,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       label: 'Confirm Password',
                       hintText: 'Re-enter your password',
                       textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _handleSubmit(),
                     ),
                     AppSpacing.vLg,
                     TipidoPrimaryButton(
                       label: 'Create Account',
-                      onPressed: () {},
+                      onPressed: _handleSubmit,
                     ),
                   ],
                 ),
