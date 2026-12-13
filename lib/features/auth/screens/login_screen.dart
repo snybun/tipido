@@ -30,6 +30,7 @@ class _LoginScreenState extends State<LoginScreen> {
   String? _emailError;
   String? _passwordError;
   String? _formError;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -55,10 +56,11 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _handleSubmit() async {
-    if (!_validateInputs()) {
+    if (_isLoading || !_validateInputs()) {
       return;
     }
 
+    setState(() => _isLoading = true);
     final authService = AuthServiceScope.of(context);
     try {
       await authService.signInWithEmail(
@@ -86,6 +88,10 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() {
         _formError = 'Something went wrong while signing in. Please try again.';
       });
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -142,6 +148,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       label: 'Email',
                       hintText: 'name@example.com',
                       errorText: _emailError,
+                      enabled: !_isLoading,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       prefixIcon: const Icon(
@@ -164,6 +171,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       label: 'Password',
                       hintText: 'Enter your password',
                       errorText: _passwordError,
+                      enabled: !_isLoading,
                       textInputAction: TextInputAction.done,
                       onChanged: (_) {
                         if (_passwordError != null || _formError != null) {
@@ -180,16 +188,19 @@ class _LoginScreenState extends State<LoginScreen> {
                       alignment: Alignment.centerRight,
                       child: TipidoGhostButton(
                         label: 'Forgot password?',
-                        onPressed: () {
-                          Navigator.of(context).pushNamed(
-                            AppRoutes.forgotPassword,
-                          );
-                        },
+                        onPressed: _isLoading
+                            ? null
+                            : () {
+                                Navigator.of(context).pushNamed(
+                                  AppRoutes.forgotPassword,
+                                );
+                              },
                       ),
                     ),
                     AppSpacing.vMd,
                     TipidoPrimaryButton(
                       label: 'Log In',
+                      isLoading: _isLoading,
                       onPressed: _handleSubmit,
                     ),
                   ],
@@ -205,9 +216,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   TipidoGhostButton(
                     label: 'Sign Up',
-                    onPressed: () {
-                      Navigator.of(context).pushNamed(AppRoutes.register);
-                    },
+                    onPressed: _isLoading
+                        ? null
+                        : () {
+                            Navigator.of(context).pushNamed(AppRoutes.register);
+                          },
                   ),
                 ],
               ),

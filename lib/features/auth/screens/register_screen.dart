@@ -34,6 +34,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String? _passwordError;
   String? _confirmPasswordError;
   String? _formError;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -72,10 +73,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _handleSubmit() async {
-    if (!_validateInputs()) {
+    if (_isLoading || !_validateInputs()) {
       return;
     }
 
+    setState(() => _isLoading = true);
     final authService = AuthServiceScope.of(context);
     try {
       await authService.registerWithEmail(
@@ -105,6 +107,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _formError =
             'Something went wrong while creating your account. Please try again.';
       });
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -174,6 +180,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       label: 'Full Name',
                       hintText: 'Alex Rivera',
                       errorText: _fullNameError,
+                      enabled: !_isLoading,
                       keyboardType: TextInputType.name,
                       textInputAction: TextInputAction.next,
                       prefixIcon: const Icon(
@@ -196,6 +203,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       label: 'Email',
                       hintText: 'name@example.com',
                       errorText: _emailError,
+                      enabled: !_isLoading,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       prefixIcon: const Icon(
@@ -218,6 +226,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       label: 'Password',
                       hintText: 'Create a password',
                       errorText: _passwordError,
+                      enabled: !_isLoading,
                       textInputAction: TextInputAction.next,
                       onChanged: (_) {
                         if (_passwordError != null ||
@@ -237,6 +246,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       label: 'Confirm Password',
                       hintText: 'Re-enter your password',
                       errorText: _confirmPasswordError,
+                      enabled: !_isLoading,
                       textInputAction: TextInputAction.done,
                       onChanged: (_) {
                         if (_confirmPasswordError != null ||
@@ -252,6 +262,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     AppSpacing.vLg,
                     TipidoPrimaryButton(
                       label: 'Create Account',
+                      isLoading: _isLoading,
                       onPressed: _handleSubmit,
                     ),
                   ],
@@ -267,7 +278,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   TipidoGhostButton(
                     label: 'Log In',
-                    onPressed: () => Navigator.of(context).maybePop(),
+                    onPressed: _isLoading
+                        ? null
+                        : () => Navigator.of(context).maybePop(),
                   ),
                 ],
               ),
