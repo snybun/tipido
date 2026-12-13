@@ -71,4 +71,29 @@ class PriceComparisonCalculator {
     final difference = listing.samplePrice! - lowestPrice;
     return difference < 0 ? 0 : difference;
   }
+
+  static double calculatePotentialSavings(List<StorePriceListing> listings) {
+    final priced = validPricedListings(listings);
+    if (priced.length < 2) {
+      return 0;
+    }
+    final lowest = findLowestPrice(priced);
+    final highest = findHighestPrice(priced);
+    if (lowest == null || highest == null) {
+      return 0;
+    }
+    final savings = highest - lowest;
+    return savings > 0 ? savings : 0;
+  }
+
+  static double? savingsComparedToHighest(
+    StorePriceListing listing,
+    double? highestPrice,
+  ) {
+    if (!listing.hasValidPrice || highestPrice == null) {
+      return null;
+    }
+    final savings = highestPrice - listing.samplePrice!;
+    return savings > 0 ? savings : 0;
+  }
 }

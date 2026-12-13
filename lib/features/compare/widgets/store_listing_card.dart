@@ -12,10 +12,12 @@ class StoreListingCard extends StatelessWidget {
     super.key,
     required this.listing,
     this.differenceFromLowest,
+    this.savingsVsHighest,
   });
 
   final StorePriceListing listing;
   final double? differenceFromLowest;
+  final double? savingsVsHighest;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +67,9 @@ class StoreListingCard extends StatelessWidget {
                 AppSpacing.vXxs,
                 Text(
                   differenceFromLowest == 0
-                      ? 'Lowest price'
+                      ? (savingsVsHighest != null && savingsVsHighest! > 0
+                          ? 'Save ${SampleComparisonData.formatPeso(savingsVsHighest!)} vs highest'
+                          : 'Lowest price')
                       : '+${SampleComparisonData.formatPeso(differenceFromLowest!)} vs lowest',
                   style: AppTextStyles.captionMicro.copyWith(
                     color: differenceFromLowest == 0

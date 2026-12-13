@@ -91,6 +91,8 @@ class _CompareScreenState extends State<CompareScreen> {
     final listings = activeProduct?.listings ?? const <StorePriceListing>[];
     final lowestPrice = PriceComparisonCalculator.findLowestPrice(listings);
     final highestPrice = PriceComparisonCalculator.findHighestPrice(listings);
+    final potentialSavings =
+        PriceComparisonCalculator.calculatePotentialSavings(listings);
 
     return Scaffold(
       key: _scaffoldKey,
@@ -233,6 +235,7 @@ class _CompareScreenState extends State<CompareScreen> {
                 onToggleSave: _toggleSaved,
                 lowestPrice: lowestPrice,
                 highestPrice: highestPrice,
+                potentialSavings: potentialSavings,
               ),
               AppSpacing.vLg,
               SectionHeader(
@@ -247,6 +250,11 @@ class _CompareScreenState extends State<CompareScreen> {
                       PriceComparisonCalculator.priceDifferenceFromLowest(
                     listing,
                     lowestPrice,
+                  ),
+                  savingsVsHighest:
+                      PriceComparisonCalculator.savingsComparedToHighest(
+                    listing,
+                    highestPrice,
                   ),
                 ),
                 AppSpacing.vSm,
