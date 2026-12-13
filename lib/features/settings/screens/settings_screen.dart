@@ -245,6 +245,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const Divider(height: 1),
                       SettingsPreferenceRow.chevron(
+                        icon: Icons.privacy_tip_outlined,
+                        title: 'Privacy & Data',
+                        subtitle: 'How Tipido protects your private account data',
+                        onTap: () {
+                          Navigator.of(context).pushNamed(AppRoutes.privacy);
+                        },
+                      ),
+                      const Divider(height: 1),
+                      SettingsPreferenceRow.chevron(
                         icon: Icons.palette_outlined,
                         title: 'Design System Preview',
                         subtitle: 'Verify Tipido colors, typography, and widgets',
