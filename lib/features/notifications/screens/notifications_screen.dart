@@ -14,6 +14,7 @@ import '../../budget/state/budget_store.dart';
 import '../../home/widgets/dashboard_states.dart';
 import '../../shopping_list/state/shopping_list_store.dart';
 import '../models/notification_models.dart';
+import '../services/notification_service.dart';
 import '../state/notification_store.dart';
 import '../widgets/notification_card.dart';
 import '../widgets/notification_preferences_sheet.dart';
@@ -312,6 +313,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ),
                     AppSpacing.vSm,
                   ],
+                AppSpacing.vMd,
+                Text(
+                  LocalNotificationService(store: store).pushStatusMessage,
+                  style: AppTextStyles.captionMicro,
+                  textAlign: TextAlign.center,
+                ),
               ],
             ),
           ),
