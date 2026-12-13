@@ -84,33 +84,39 @@ class ProductCard extends StatelessWidget {
                       ),
                     ),
                     AppSpacing.hXs,
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          SampleProductsData.formatPeso(product.lowestPrice),
-                          style: AppTextStyles.labelButton,
-                        ),
-                        if (savings > 0) ...[
-                          AppSpacing.vXxs,
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.xs,
-                              vertical: 3,
-                            ),
-                            decoration: const BoxDecoration(
-                              color: AppColors.accentSoft,
-                              borderRadius: AppRadius.full,
-                            ),
-                            child: Text(
-                              'Save ${SampleProductsData.formatPeso(savings)}',
-                              style: AppTextStyles.captionMicro.copyWith(
-                                color: AppColors.textAccent,
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            SampleProductsData.formatPeso(product.lowestPrice),
+                            style: AppTextStyles.labelButton,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (savings > 0) ...[
+                            AppSpacing.vXxs,
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.xs,
+                                vertical: 3,
+                              ),
+                              decoration: const BoxDecoration(
+                                color: AppColors.accentSoft,
+                                borderRadius: AppRadius.full,
+                              ),
+                              child: Text(
+                                'Save ${SampleProductsData.formatPeso(savings)}',
+                                style: AppTextStyles.captionMicro.copyWith(
+                                  color: AppColors.textAccent,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                          ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ],
                 ),
@@ -125,6 +131,7 @@ class ProductCard extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
+                      flex: 2,
                       child: Text(
                         'From ${lowestOffer.storeName} · ${product.offers.length} sample stores',
                         style: AppTextStyles.captionMicro,
@@ -158,33 +165,37 @@ class ProductCard extends StatelessWidget {
                     ],
                     if (onAddToList != null) ...[
                       AppSpacing.hXs,
-                      GestureDetector(
-                        onTap: onAddToList,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.xs,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: inListQuantity > 0
-                                ? AppColors.accentSoft
-                                : AppColors.bgSurfaceInset,
-                            borderRadius: AppRadius.full,
-                            border: Border.all(
-                              color: inListQuantity > 0
-                                  ? AppColors.accentPrimary
-                                  : AppColors.borderSubtle,
+                      Flexible(
+                        child: GestureDetector(
+                          onTap: onAddToList,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.xs,
+                              vertical: 4,
                             ),
-                          ),
-                          child: Text(
-                            inListQuantity > 0
-                                ? 'In List ($inListQuantity)'
-                                : '+ List',
-                            style: AppTextStyles.captionMicro.copyWith(
+                            decoration: BoxDecoration(
                               color: inListQuantity > 0
-                                  ? AppColors.textAccent
-                                  : AppColors.textPrimary,
-                              fontWeight: AppFontWeights.semiBold,
+                                  ? AppColors.accentSoft
+                                  : AppColors.bgSurfaceInset,
+                              borderRadius: AppRadius.full,
+                              border: Border.all(
+                                color: inListQuantity > 0
+                                    ? AppColors.accentPrimary
+                                    : AppColors.borderSubtle,
+                              ),
+                            ),
+                            child: Text(
+                              inListQuantity > 0
+                                  ? 'In List ($inListQuantity)'
+                                  : '+ List',
+                              style: AppTextStyles.captionMicro.copyWith(
+                                color: inListQuantity > 0
+                                    ? AppColors.textAccent
+                                    : AppColors.textPrimary,
+                                fontWeight: AppFontWeights.semiBold,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ),

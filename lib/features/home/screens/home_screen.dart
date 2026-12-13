@@ -234,14 +234,21 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               AppSpacing.vSm,
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: SampleDashboardData.categories.map((category) {
-                  return CategoryChipCard(
-                    category: category,
-                    isSelected: _selectedCategoryId == category.id,
-                    onTap: () => _toggleCategory(category.id),
-                  );
-                }).toList(),
+                children: [
+                  for (var i = 0; i < SampleDashboardData.categories.length; i++) ...[
+                    if (i > 0) AppSpacing.hXs,
+                    Expanded(
+                      child: CategoryChipCard(
+                        category: SampleDashboardData.categories[i],
+                        isSelected:
+                            _selectedCategoryId == SampleDashboardData.categories[i].id,
+                        onTap: () => _toggleCategory(
+                          SampleDashboardData.categories[i].id,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
               if (featured.isEmpty &&
                   recentlyViewed.isEmpty &&

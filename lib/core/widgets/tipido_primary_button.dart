@@ -73,10 +73,14 @@ class _TipidoPrimaryButtonState extends State<TipidoPrimaryButton> {
                 widget.leading!,
                 AppSpacing.hXs,
               ],
-              Text(
-                widget.label,
-                style: AppTextStyles.labelButton.copyWith(
-                  color: AppColors.textOnAccent,
+              Flexible(
+                child: Text(
+                  widget.label,
+                  style: AppTextStyles.labelButton.copyWith(
+                    color: AppColors.textOnAccent,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],

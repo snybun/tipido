@@ -124,13 +124,17 @@ class ComparisonProductCard extends StatelessWidget {
                                   : AppColors.textPrimary,
                             ),
                             const SizedBox(width: 6),
-                            Text(
-                              isSaved ? 'Saved' : 'Save Product',
-                              style: AppTextStyles.captionMicro.copyWith(
-                                color: isSaved
-                                    ? AppColors.textOnAccent
-                                    : AppColors.textPrimary,
-                                fontWeight: AppFontWeights.semiBold,
+                            Flexible(
+                              child: Text(
+                                isSaved ? 'Saved' : 'Save Product',
+                                style: AppTextStyles.captionMicro.copyWith(
+                                  color: isSaved
+                                      ? AppColors.textOnAccent
+                                      : AppColors.textPrimary,
+                                  fontWeight: AppFontWeights.semiBold,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ],
@@ -152,6 +156,8 @@ class ComparisonProductCard extends StatelessWidget {
                           style: AppTextStyles.captionMicro.copyWith(
                             color: AppColors.textAccent,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                   ],

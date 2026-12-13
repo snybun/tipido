@@ -274,8 +274,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
               AppSpacing.vXl,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   const Text(
                     'Already have an account?',

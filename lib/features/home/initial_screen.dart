@@ -18,95 +18,108 @@ class InitialScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.bgPrimary,
       body: SafeArea(
-        child: SizedBox(
-          width: double.infinity,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 28,
-              vertical: AppSpacing.xl,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                AppSpacing.vXxl,
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const TipidoBrandMark(),
-                    AppSpacing.vMd,
-                    const Text(
-                      AppConstants.appName,
-                      style: AppTextStyles.displayLarge,
-                      textAlign: TextAlign.center,
-                    ),
-                    AppSpacing.vMd,
-                    Text(
-                      AppConstants.splashSubtitle,
-                      style: AppTextStyles.bodyRegular.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minWidth: constraints.maxWidth,
+                  minHeight: constraints.maxHeight,
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 28,
+                    vertical: AppSpacing.xl,
+                  ),
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Container(
-                        width: 136,
-                        height: 6,
-                        decoration: const BoxDecoration(
-                          color: AppColors.bgSurfaceInset,
-                          borderRadius: AppRadius.full,
-                        ),
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          width: 56,
-                          height: 6,
-                          decoration: const BoxDecoration(
-                            color: AppColors.accentPrimary,
-                            borderRadius: AppRadius.full,
+                      AppSpacing.vXl,
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const TipidoBrandMark(),
+                          AppSpacing.vMd,
+                          const Text(
+                            AppConstants.appName,
+                            style: AppTextStyles.displayLarge,
+                            textAlign: TextAlign.center,
                           ),
+                          AppSpacing.vMd,
+                          Text(
+                            AppConstants.splashSubtitle,
+                            style: AppTextStyles.bodyRegular.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          top: AppSpacing.xl,
+                          bottom: AppSpacing.lg,
                         ),
-                      ),
-                      AppSpacing.vSm,
-                      const Text(
-                        AppConstants.splashLoadingLabel,
-                        style: AppTextStyles.captionMicro,
-                        textAlign: TextAlign.center,
-                      ),
-                      AppSpacing.vLg,
-                      TipidoPrimaryButton(
-                        label: 'Log In',
-                        onPressed: () {
-                          Navigator.of(context).pushNamed(AppRoutes.login);
-                        },
-                      ),
-                      AppSpacing.vSm,
-                      TipidoSecondaryButton(
-                        label: 'Explore Dashboard',
-                        onPressed: () {
-                          Navigator.of(context).pushNamed(AppRoutes.home);
-                        },
-                      ),
-                      AppSpacing.vXs,
-                      TipidoGhostButton(
-                        label: 'Preview Design System',
-                        onPressed: () {
-                          Navigator.of(context).pushNamed(
-                            AppRoutes.themePreview,
-                          );
-                        },
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 136,
+                              height: 6,
+                              decoration: const BoxDecoration(
+                                color: AppColors.bgSurfaceInset,
+                                borderRadius: AppRadius.full,
+                              ),
+                              alignment: Alignment.centerLeft,
+                              child: Container(
+                                width: 56,
+                                height: 6,
+                                decoration: const BoxDecoration(
+                                  color: AppColors.accentPrimary,
+                                  borderRadius: AppRadius.full,
+                                ),
+                              ),
+                            ),
+                            AppSpacing.vSm,
+                            const Text(
+                              AppConstants.splashLoadingLabel,
+                              style: AppTextStyles.captionMicro,
+                              textAlign: TextAlign.center,
+                            ),
+                            AppSpacing.vLg,
+                            TipidoPrimaryButton(
+                              label: 'Log In',
+                              onPressed: () {
+                                Navigator.of(context)
+                                    .pushNamed(AppRoutes.login);
+                              },
+                            ),
+                            AppSpacing.vSm,
+                            TipidoSecondaryButton(
+                              label: 'Explore Dashboard',
+                              onPressed: () {
+                                Navigator.of(context).pushNamed(AppRoutes.home);
+                              },
+                            ),
+                            AppSpacing.vXs,
+                            TipidoGhostButton(
+                              label: 'Preview Design System',
+                              onPressed: () {
+                                Navigator.of(context).pushNamed(
+                                  AppRoutes.themePreview,
+                                );
+                              },
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         ),
       ),
     );

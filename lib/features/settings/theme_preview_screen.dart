@@ -175,9 +175,16 @@ class ThemePreviewScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Jasmine Rice (5 kg)', style: AppTextStyles.cardTitle),
+                  const Expanded(
+                    child: Text(
+                      'Jasmine Rice (5 kg)',
+                      style: AppTextStyles.cardTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  AppSpacing.hXs,
                   Container(
                     padding: AppSpacing.badgePadding,
                     decoration: const BoxDecoration(
@@ -255,13 +262,19 @@ class ThemePreviewScreen extends StatelessWidget {
         ),
         AppSpacing.vSm,
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            TipidoGhostButton(
-              label: 'See all',
-              onPressed: () {},
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: TipidoGhostButton(
+                  label: 'See all',
+                  onPressed: () {},
+                ),
+              ),
             ),
+            AppSpacing.hSm,
             Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 TipidoIconButton(
                   tooltip: 'Menu',

@@ -22,6 +22,7 @@ class SectionHeader extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
+          flex: 3,
           child: Text(
             title,
             style: AppTextStyles.labelButton,
@@ -31,15 +32,21 @@ class SectionHeader extends StatelessWidget {
         ),
         if (actionLabel != null) ...[
           AppSpacing.hSm,
-          GestureDetector(
-            onTap: onActionPressed,
-            behavior: HitTestBehavior.opaque,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-              child: Text(
-                actionLabel!,
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.textAccent,
+          Flexible(
+            flex: 2,
+            child: GestureDetector(
+              onTap: onActionPressed,
+              behavior: HitTestBehavior.opaque,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+                child: Text(
+                  actionLabel!,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.textAccent,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
                 ),
               ),
             ),

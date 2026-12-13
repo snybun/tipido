@@ -115,15 +115,20 @@ class _PeriodSummaryRow extends StatelessWidget {
               ),
             ),
             AppSpacing.hSm,
-            Text(
-              summary.hasBudget
-                  ? (summary.isOverBudget
-                      ? '-${SampleBudgetData.formatPeso(summary.overBudgetAmount)}'
-                      : '${SampleBudgetData.formatPeso(summary.remainingBalance ?? 0)} left')
-                  : 'Set limit',
-              style: AppTextStyles.captionMicro.copyWith(
-                color: summary.hasBudget ? statusColor : AppColors.textSecondary,
-                fontWeight: AppFontWeights.semiBold,
+            Flexible(
+              child: Text(
+                summary.hasBudget
+                    ? (summary.isOverBudget
+                        ? '-${SampleBudgetData.formatPeso(summary.overBudgetAmount)}'
+                        : '${SampleBudgetData.formatPeso(summary.remainingBalance ?? 0)} left')
+                    : 'Set limit',
+                style: AppTextStyles.captionMicro.copyWith(
+                  color:
+                      summary.hasBudget ? statusColor : AppColors.textSecondary,
+                  fontWeight: AppFontWeights.semiBold,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
@@ -212,11 +217,15 @@ class _CategoryRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            Text(
-              '${SampleBudgetData.formatPeso(item.amount)} · $percent%',
-              style: AppTextStyles.captionMicro.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: AppFontWeights.semiBold,
+            Flexible(
+              child: Text(
+                '${SampleBudgetData.formatPeso(item.amount)} · $percent%',
+                style: AppTextStyles.captionMicro.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: AppFontWeights.semiBold,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
