@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/auth/screens/forgot_password_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
+import '../../features/compare/screens/compare_screen.dart';
 import '../../features/explore/models/product.dart';
 import '../../features/explore/screens/explore_screen.dart';
 import '../../features/explore/screens/product_details_screen.dart';
@@ -62,14 +63,11 @@ class AppRouter {
           builder: (_) => const ExploreScreen(),
         );
       case AppRoutes.compare:
+        final arg = settings.arguments;
+        final productId = arg is String ? arg : null;
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const FeaturePlaceholderScreen(
-            title: 'Compare Prices',
-            subtitle:
-                'Side-by-side store price comparison will be implemented in the compare phase.',
-            route: AppRoutes.compare,
-          ),
+          builder: (_) => CompareScreen(initialProductId: productId),
         );
       case AppRoutes.budget:
         return MaterialPageRoute<void>(

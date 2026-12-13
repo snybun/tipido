@@ -154,7 +154,10 @@ class ProductDetailsScreen extends StatelessWidget {
             TipidoPrimaryButton(
               label: 'Compare Prices',
               onPressed: () {
-                Navigator.of(context).pushNamed(AppRoutes.compare);
+                Navigator.of(context).pushNamed(
+                  AppRoutes.compare,
+                  arguments: product.id,
+                );
               },
             ),
             AppSpacing.vMd,

@@ -201,7 +201,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Compare Prices'), findsWidgets);
-    expect(find.text('Back to Home'), findsOneWidget);
+    expect(find.text('LOWEST PRICE'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
