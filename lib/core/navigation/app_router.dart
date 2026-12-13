@@ -11,6 +11,7 @@ import '../../features/explore/screens/product_details_screen.dart';
 import '../../features/home/initial_screen.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/settings/theme_preview_screen.dart';
+import '../../features/shopping_list/screens/shopping_list_screen.dart';
 import '../constants/app_constants.dart';
 import '../constants/app_routes.dart';
 import '../widgets/feature_placeholder_screen.dart';
@@ -78,12 +79,7 @@ class AppRouter {
       case AppRoutes.shoppingList:
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const FeaturePlaceholderScreen(
-            title: 'Shopping List',
-            subtitle:
-                'Planned grocery lists and checklists will be built in the shopping-list phase.',
-            route: AppRoutes.shoppingList,
-          ),
+          builder: (_) => const ShoppingListScreen(),
         );
       case AppRoutes.expenses:
         return MaterialPageRoute<void>(
