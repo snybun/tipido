@@ -10,6 +10,7 @@ import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/tipido_card.dart';
 import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
+import '../../shopping_list/state/shopping_list_store.dart';
 import '../data/sample_products_data.dart';
 import '../models/product.dart';
 import '../utils/product_filter.dart';
@@ -25,6 +26,8 @@ class ProductDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final shoppingListStore = ShoppingListStoreScope.maybeOf(context);
+    final inListQty = shoppingListStore?.quantityForProduct(product.id) ?? 0;
     final category = SampleProductsData.categoryById(product.categoryId);
     final offers = product.sortedOffers;
     final lowestPrice = product.lowestPrice;
@@ -151,6 +154,32 @@ class ProductDetailsScreen extends StatelessWidget {
               },
             ),
             AppSpacing.vMd,
+            if (shoppingListStore != null) ...[
+              TipidoSecondaryButton(
+                label: inListQty > 0
+                    ? 'Add +1 (In List: $inListQty)'
+                    : 'Add to Shopping List',
+                onPressed: () {
+                  shoppingListStore.addProduct(product);
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      SnackBar(
+                        content: Text('Added ${product.name} to shopping list'),
+                        action: SnackBarAction(
+                          label: 'View List',
+                          onPressed: () {
+                            Navigator.of(context).pushNamed(
+                              AppRoutes.shoppingList,
+                            );
+                          },
+                        ),
+                      ),
+                    );
+                },
+              ),
+              AppSpacing.vSm,
+            ],
             TipidoPrimaryButton(
               label: 'Compare Prices',
               onPressed: () {
