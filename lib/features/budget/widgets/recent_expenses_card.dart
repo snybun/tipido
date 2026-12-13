@@ -150,7 +150,7 @@ class _ExpenseRow extends StatelessWidget {
           ),
         ),
         if (onDelete != null) ...[
-          AppSpacing.hXxs,
+          const SizedBox(width: AppSpacing.xxs),
           IconButton(
             tooltip: 'Remove expense',
             onPressed: onDelete,

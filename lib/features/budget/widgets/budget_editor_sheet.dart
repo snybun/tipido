@@ -19,7 +19,7 @@ Future<BudgetPlan?> showBudgetEditorSheet(
     backgroundColor: AppColors.bgSurface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(
-        top: Radius.circular(AppRadius.cardValue),
+        top: Radius.circular(AppRadius.xl),
       ),
     ),
     builder: (context) => _BudgetEditorContent(currentPlan: currentPlan),
@@ -156,7 +156,7 @@ class _BudgetEditorContentState extends State<_BudgetEditorContent> {
             AppSpacing.vMd,
             TipidoTextField(
               controller: _dailyController,
-              labelText: 'Daily Budget (₱)',
+              label: 'Daily Budget (₱)',
               hintText: 'e.g. 600',
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               textInputAction: TextInputAction.next,
@@ -164,7 +164,7 @@ class _BudgetEditorContentState extends State<_BudgetEditorContent> {
             AppSpacing.vSm,
             TipidoTextField(
               controller: _weeklyController,
-              labelText: 'Weekly Budget (₱)',
+              label: 'Weekly Budget (₱)',
               hintText: 'e.g. 3500',
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               textInputAction: TextInputAction.next,
@@ -172,7 +172,7 @@ class _BudgetEditorContentState extends State<_BudgetEditorContent> {
             AppSpacing.vSm,
             TipidoTextField(
               controller: _monthlyController,
-              labelText: 'Monthly Budget (₱)',
+              label: 'Monthly Budget (₱)',
               hintText: 'e.g. 12000',
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               textInputAction: TextInputAction.done,

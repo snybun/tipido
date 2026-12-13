@@ -57,22 +57,28 @@ class SpendingProgressBar extends StatelessWidget {
         ),
         AppSpacing.vXs,
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              '${summary.usedPercent}% of budget used',
-              style: AppTextStyles.captionMicro.copyWith(
-                color: summary.isOverBudget
-                    ? AppColors.statusDanger
-                    : AppColors.textSecondary,
-                fontWeight: summary.isOverBudget
-                    ? AppFontWeights.semiBold
-                    : AppFontWeights.regular,
+            Expanded(
+              child: Text(
+                '${summary.usedPercent}% of budget used',
+                style: AppTextStyles.captionMicro.copyWith(
+                  color: summary.isOverBudget
+                      ? AppColors.statusDanger
+                      : AppColors.textSecondary,
+                  fontWeight: summary.isOverBudget
+                      ? AppFontWeights.semiBold
+                      : AppFontWeights.regular,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
+            AppSpacing.hXs,
             Text(
               summary.timeRemainingLabel,
               style: AppTextStyles.captionMicro,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),

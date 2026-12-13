@@ -250,6 +250,12 @@ class _BudgetScreenState extends State<BudgetScreen> {
                   label: 'Add Expense',
                   onPressed: () => _openAddExpense(store),
                 ),
+                AppSpacing.vMd,
+                const Text(
+                  'Initial sample expenses are shown for preview — adding expenses or editing limits recalculates balances dynamically.',
+                  style: AppTextStyles.captionMicro,
+                  textAlign: TextAlign.center,
+                ),
               ],
             ),
           ),

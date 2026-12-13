@@ -118,7 +118,7 @@ class _ReminderItemCard extends StatelessWidget {
             height: 32,
             decoration: BoxDecoration(
               color: accentColor.withValues(alpha: 0.14),
-              borderRadius: AppRadius.sm,
+              borderRadius: AppRadius.small,
             ),
             child: Icon(icon, size: 18, color: accentColor),
           ),

@@ -32,7 +32,7 @@ Future<AddExpenseResult?> showAddExpenseSheet(
     backgroundColor: AppColors.bgSurface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(
-        top: Radius.circular(AppRadius.cardValue),
+        top: Radius.circular(AppRadius.xl),
       ),
     ),
     builder: (context) => _AddExpenseSheetContent(referenceDate: referenceDate),
@@ -122,14 +122,14 @@ class _AddExpenseSheetContentState extends State<_AddExpenseSheetContent> {
             AppSpacing.vMd,
             TipidoTextField(
               controller: _titleController,
-              labelText: 'Expense title',
+              label: 'Expense title',
               hintText: 'e.g. Fresh Milk 1L or Lunch',
               textInputAction: TextInputAction.next,
             ),
             AppSpacing.vSm,
             TipidoTextField(
               controller: _amountController,
-              labelText: 'Amount (₱)',
+              label: 'Amount (₱)',
               hintText: 'e.g. 250',
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               textInputAction: TextInputAction.done,

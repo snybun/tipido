@@ -116,7 +116,7 @@ class SpendingHistoryCard extends StatelessWidget {
                           width: 24,
                           decoration: BoxDecoration(
                             color: barColor,
-                            borderRadius: AppRadius.sm,
+                            borderRadius: AppRadius.small,
                           ),
                         ),
                         const SizedBox(height: 6),

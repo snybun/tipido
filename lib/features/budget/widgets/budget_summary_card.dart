@@ -74,7 +74,7 @@ class _PeriodSummaryRow extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: AppRadius.sm,
+      borderRadius: AppRadius.small,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
         child: Row(

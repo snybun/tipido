@@ -118,7 +118,7 @@ class BudgetOverviewCard extends StatelessWidget {
                     AppSpacing.vXxs,
                     Text(
                       SampleBudgetData.formatPeso(remaining),
-                      style: AppTextStyles.displayNumber.copyWith(
+                      style: AppTextStyles.priceDisplay.copyWith(
                         fontSize: 28,
                         color: summary.isOverBudget
                             ? AppColors.statusDanger
@@ -170,9 +170,13 @@ class BudgetOverviewCard extends StatelessWidget {
                     AppSpacing.vXxs,
                     Row(
                       children: [
-                        Text(
-                          SampleBudgetData.formatPeso(summary.limit!),
-                          style: AppTextStyles.heading3,
+                        Flexible(
+                          child: Text(
+                            SampleBudgetData.formatPeso(summary.limit!),
+                            style: AppTextStyles.heading3,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                         if (onEditBudget != null) ...[
                           AppSpacing.hXs,
