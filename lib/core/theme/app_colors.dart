@@ -21,11 +21,14 @@ class AppColors {
   static const Color statusWarning = Color(0xFFC9974F);
   static const Color statusDanger = Color(0xFFC96B6B);
 
-  // Background and surfaces
+  // Background, surface, and border colors
   static const Color bgPrimary = Color(0xFFF5F5F7);
+  static const Color bgSurface = Color(0xFFF5F5F7);
   static const Color bgSurfaceElevated = Color(0xFFFAFAFC);
   static const Color bgSurfaceInset = Color(0xFFECECEF);
   static const Color borderSubtle = Color(0xFFE1E3E8);
+  static const Color borderHighlight = Color(0xFFFFFFFF);
+  static const Color scrim = Color(0x401F242E);
 
   // Soft neumorphic shadows
   static const Color shadowLight = Color(0xEBFFFFFF);

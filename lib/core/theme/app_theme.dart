@@ -19,12 +19,17 @@ class AppTheme {
       onSecondary: AppColors.textOnAccent,
       secondaryContainer: AppColors.accentSoft,
       onSecondaryContainer: AppColors.textAccent,
-      surface: AppColors.bgSurfaceElevated,
+      surface: AppColors.bgPrimary,
+      surfaceContainerLowest: AppColors.bgSurfaceElevated,
+      surfaceContainerLow: AppColors.bgSurface,
+      surfaceContainer: AppColors.bgSurfaceInset,
       onSurface: AppColors.textPrimary,
       onSurfaceVariant: AppColors.textSecondary,
       error: AppColors.statusDanger,
       onError: AppColors.textOnAccent,
       outline: AppColors.borderSubtle,
+      outlineVariant: AppColors.borderHighlight,
+      scrim: AppColors.scrim,
     );
 
     return ThemeData(
