@@ -66,9 +66,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (updatedName == null || !mounted) {
       return;
     }
+    final syncStatus = await widget.storageService.syncUserDetails(
+      uid: profile.uid,
+      fullName: updatedName,
+    );
+    if (!mounted) {
+      return;
+    }
     profileStore.updateFullName(
       uid: profile.uid,
       fullName: updatedName,
+      syncStatus: syncStatus,
     );
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -281,6 +289,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ? 'Firebase connected'
                             : 'Pending Firebase setup',
                       ),
+                      if (profile.lastSyncStatus != null) ...[
+                        AppSpacing.vSm,
+                        Text(
+                          profile.lastSyncStatus!,
+                          style: AppTextStyles.captionMicro.copyWith(
+                            color: AppColors.textAccent,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

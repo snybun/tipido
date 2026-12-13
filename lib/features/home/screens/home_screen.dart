@@ -12,7 +12,9 @@ import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/tipido_card.dart';
 import '../../../core/widgets/tipido_icon.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
+import '../../auth/models/auth_user.dart';
 import '../../auth/services/auth_service.dart';
+import '../../profile/state/profile_store.dart';
 import '../data/sample_dashboard_data.dart';
 import '../models/dashboard_models.dart';
 import '../widgets/budget_overview_card.dart';
@@ -110,7 +112,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = AuthServiceScope.of(context).currentUser;
+    final authUser = AuthServiceScope.of(context).currentUser;
+    final profileStore = ProfileStoreScope.maybeOf(context);
+    final user = (authUser != null && profileStore != null)
+        ? AuthUser(
+            uid: authUser.uid,
+            email: authUser.email,
+            displayName: profileStore.resolveProfile(authUser).fullName,
+          )
+        : authUser;
     final featured = _filterProducts(SampleDashboardData.featuredProducts);
     final recentlyViewed = _filterProducts(SampleDashboardData.recentlyViewed);
     final recommended = _filterProducts(
