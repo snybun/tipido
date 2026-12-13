@@ -22,6 +22,19 @@ class StoreListingCard extends StatelessWidget {
   final double? differenceFromLowest;
   final double? savingsVsHighest;
 
+  Color _availabilityColor(StoreAvailability availability) {
+    switch (availability) {
+      case StoreAvailability.inStock:
+        return AppColors.statusSuccess;
+      case StoreAvailability.lowStock:
+        return AppColors.statusWarning;
+      case StoreAvailability.outOfStock:
+        return AppColors.statusDanger;
+      case StoreAvailability.unknown:
+        return AppColors.textSecondary;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final priceText = listing.hasValidPrice
@@ -34,6 +47,8 @@ class StoreListingCard extends StatelessWidget {
             ? TipidoCardStyle.accentTint
             : TipidoCardStyle.raised;
 
+    final availabilityColor = _availabilityColor(listing.availability);
+
     return TipidoCard(
       style: cardStyle,
       padding: AppSpacing.cardCompactPadding,
@@ -44,39 +59,61 @@ class StoreListingCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (isCheapest) ...[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xs,
-                      vertical: 3,
-                    ),
-                    decoration: const BoxDecoration(
-                      color: AppColors.accentPrimary,
-                      borderRadius: AppRadius.full,
-                    ),
-                    child: Text(
-                      'CHEAPEST OPTION',
-                      style: AppTextStyles.captionMicro.copyWith(
-                        color: AppColors.textOnAccent,
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xxs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (isCheapest)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xs,
+                          vertical: 3,
+                        ),
+                        decoration: const BoxDecoration(
+                          color: AppColors.accentPrimary,
+                          borderRadius: AppRadius.full,
+                        ),
+                        child: Text(
+                          'CHEAPEST OPTION',
+                          style: AppTextStyles.captionMicro.copyWith(
+                            color: AppColors.textOnAccent,
+                          ),
+                        ),
+                      ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xs,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: availabilityColor.withValues(alpha: 0.12),
+                        borderRadius: AppRadius.full,
+                      ),
+                      child: Text(
+                        listing.availability.label,
+                        style: AppTextStyles.captionMicro.copyWith(
+                          color: availabilityColor,
+                        ),
                       ),
                     ),
+                  ],
+                ),
+                AppSpacing.vXs,
+                Text(
+                  listing.storeName,
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    fontWeight: AppFontWeights.semiBold,
                   ),
-                  AppSpacing.vXs,
-                ],
-                Text(listing.storeName, style: AppTextStyles.bodyMedium),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 AppSpacing.vXxs,
                 Text(
                   '${listing.branchLabel} · ${listing.distanceKm.toStringAsFixed(1)} km away',
                   style: AppTextStyles.captionMicro,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                ),
-                AppSpacing.vXxs,
-                Text(
-                  listing.availability.label,
-                  style: AppTextStyles.captionMicro.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
                 ),
               ],
             ),
@@ -88,7 +125,11 @@ class StoreListingCard extends StatelessWidget {
               Text(
                 priceText,
                 style: listing.hasValidPrice
-                    ? AppTextStyles.heading3
+                    ? AppTextStyles.heading3.copyWith(
+                        color: isCheapest
+                            ? AppColors.textAccent
+                            : AppColors.textPrimary,
+                      )
                     : AppTextStyles.bodySmall,
               ),
               if (differenceFromLowest != null) ...[
