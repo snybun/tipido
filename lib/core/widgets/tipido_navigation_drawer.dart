@@ -129,6 +129,7 @@ class TipidoNavigationDrawer extends StatelessWidget {
   ) async {
     final navigator = Navigator.of(context);
     final authService = AuthServiceScope.of(context);
+    final profileStore = ProfileStoreScope.maybeOf(context);
 
     navigator.pop();
 
@@ -142,6 +143,7 @@ class TipidoNavigationDrawer extends StatelessWidget {
       } catch (_) {
         // Still route to login if Firebase is not configured yet.
       }
+      profileStore?.clearOnSignOut();
       navigator.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
       return;
     }

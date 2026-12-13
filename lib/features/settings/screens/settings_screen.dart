@@ -10,6 +10,7 @@ import '../../../core/widgets/tipido_card.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../auth/services/auth_service.dart';
+import '../../auth/widgets/logout_button.dart';
 import '../../budget/models/budget_models.dart';
 import '../../notifications/models/notification_models.dart';
 import '../../notifications/state/notification_store.dart';
@@ -34,6 +35,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   ProfileStore? _localStore;
+  bool _isSigningOut = false;
 
   @override
   void dispose() {
@@ -83,6 +85,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (updated != null) {
       notificationStore.updatePreferences(updated);
     }
+  }
+
+  Future<void> _handleLogout(
+    AuthService authService,
+    ProfileStore profileStore,
+  ) async {
+    if (_isSigningOut) {
+      return;
+    }
+    setState(() => _isSigningOut = true);
+    final navigator = Navigator.of(context);
+    try {
+      await authService.signOut();
+    } catch (_) {
+      // Still clear local session and route to login if Firebase is unconfigured.
+    }
+    profileStore.clearOnSignOut();
+    if (!mounted) {
+      return;
+    }
+    navigator.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
   }
 
   @override
@@ -320,6 +343,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ],
                   ),
+                ),
+                AppSpacing.vLg,
+                LogoutButton(
+                  isLoading: _isSigningOut,
+                  onPressed: () => _handleLogout(authService, profileStore),
                 ),
               ],
             ),
