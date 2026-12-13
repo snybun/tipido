@@ -14,6 +14,7 @@ import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../../core/widgets/tipido_text_field.dart';
 import '../data/sample_comparison_data.dart';
 import '../models/comparison_models.dart';
+import '../utils/price_comparison_calculator.dart';
 import '../widgets/comparison_product_card.dart';
 import '../widgets/store_listing_card.dart';
 
@@ -88,6 +89,8 @@ class _CompareScreenState extends State<CompareScreen> {
         ? _selectedProduct
         : (matchingProducts.isNotEmpty ? matchingProducts.first : null);
     final listings = activeProduct?.listings ?? const <StorePriceListing>[];
+    final lowestPrice = PriceComparisonCalculator.findLowestPrice(listings);
+    final highestPrice = PriceComparisonCalculator.findHighestPrice(listings);
 
     return Scaffold(
       key: _scaffoldKey,
@@ -228,6 +231,8 @@ class _CompareScreenState extends State<CompareScreen> {
                 product: activeProduct,
                 isSaved: _savedProductIds.contains(activeProduct.id),
                 onToggleSave: _toggleSaved,
+                lowestPrice: lowestPrice,
+                highestPrice: highestPrice,
               ),
               AppSpacing.vLg,
               SectionHeader(
