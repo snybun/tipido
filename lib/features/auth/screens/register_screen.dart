@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/constants/app_routes.dart';
+import '../../../core/services/firebase_setup.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -9,7 +11,9 @@ import '../../../core/widgets/tipido_card.dart';
 import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../../core/widgets/tipido_text_field.dart';
+import '../services/auth_service.dart';
 import '../utils/auth_validators.dart';
+import '../widgets/auth_message_banner.dart';
 import '../widgets/password_text_field.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -29,6 +33,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String? _emailError;
   String? _passwordError;
   String? _confirmPasswordError;
+  String? _formError;
 
   @override
   void dispose() {
@@ -57,6 +62,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _emailError = emailError;
       _passwordError = passwordError;
       _confirmPasswordError = confirmPasswordError;
+      _formError = null;
     });
 
     return fullNameError == null &&
@@ -65,14 +71,47 @@ class _RegisterScreenState extends State<RegisterScreen> {
         confirmPasswordError == null;
   }
 
-  void _handleSubmit() {
+  Future<void> _handleSubmit() async {
     if (!_validateInputs()) {
       return;
+    }
+
+    final authService = AuthServiceScope.of(context);
+    try {
+      await authService.registerWithEmail(
+        fullName: _fullNameController.text,
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+      if (!mounted) {
+        return;
+      }
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        AppRoutes.home,
+        (_) => false,
+      );
+    } on AuthException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _formError = error.message;
+      });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _formError =
+            'Something went wrong while creating your account. Please try again.';
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final authService = AuthServiceScope.of(context);
+
     return Scaffold(
       backgroundColor: AppColors.bgPrimary,
       body: SafeArea(
@@ -110,12 +149,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   color: AppColors.textSecondary,
                 ),
               ),
+              if (!authService.isConfigured) ...[
+                AppSpacing.vMd,
+                const AuthMessageBanner(
+                  message: FirebaseSetup.missingConfigHint,
+                  type: AuthMessageType.warning,
+                ),
+              ],
               AppSpacing.vXl,
               TipidoCard(
                 style: TipidoCardStyle.raised,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (_formError != null) ...[
+                      AuthMessageBanner(
+                        message: _formError!,
+                        type: AuthMessageType.error,
+                      ),
+                      AppSpacing.vMd,
+                    ],
                     TipidoTextField(
                       controller: _fullNameController,
                       label: 'Full Name',
@@ -129,8 +182,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         color: AppColors.textSecondary,
                       ),
                       onChanged: (_) {
-                        if (_fullNameError != null) {
-                          setState(() => _fullNameError = null);
+                        if (_fullNameError != null || _formError != null) {
+                          setState(() {
+                            _fullNameError = null;
+                            _formError = null;
+                          });
                         }
                       },
                     ),
@@ -148,8 +204,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         color: AppColors.textSecondary,
                       ),
                       onChanged: (_) {
-                        if (_emailError != null) {
-                          setState(() => _emailError = null);
+                        if (_emailError != null || _formError != null) {
+                          setState(() {
+                            _emailError = null;
+                            _formError = null;
+                          });
                         }
                       },
                     ),
@@ -162,10 +221,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       textInputAction: TextInputAction.next,
                       onChanged: (_) {
                         if (_passwordError != null ||
-                            _confirmPasswordError != null) {
+                            _confirmPasswordError != null ||
+                            _formError != null) {
                           setState(() {
                             _passwordError = null;
                             _confirmPasswordError = null;
+                            _formError = null;
                           });
                         }
                       },
@@ -178,8 +239,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       errorText: _confirmPasswordError,
                       textInputAction: TextInputAction.done,
                       onChanged: (_) {
-                        if (_confirmPasswordError != null) {
-                          setState(() => _confirmPasswordError = null);
+                        if (_confirmPasswordError != null ||
+                            _formError != null) {
+                          setState(() {
+                            _confirmPasswordError = null;
+                            _formError = null;
+                          });
                         }
                       },
                       onSubmitted: (_) => _handleSubmit(),
