@@ -14,6 +14,7 @@ import '../../features/home/initial_screen.dart';
 import '../../features/home/screens/home_screen.dart';
 import '../../features/notifications/screens/notifications_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
+import '../../features/settings/screens/about_screen.dart';
 import '../../features/settings/screens/privacy_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 import '../../features/settings/theme_preview_screen.dart';
@@ -120,13 +121,7 @@ class AppRouter {
       case AppRoutes.about:
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const FeaturePlaceholderScreen(
-            title: 'About Tipido',
-            subtitle:
-                'Tipido helps everyday shoppers compare prices smartly and stay within budget.',
-            route: AppRoutes.about,
-            showBrandHeader: true,
-          ),
+          builder: (_) => const AboutScreen(),
         );
       case AppRoutes.themePreview:
         return MaterialPageRoute<void>(
