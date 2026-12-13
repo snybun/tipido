@@ -10,9 +10,21 @@ import '../../../core/widgets/tipido_card.dart';
 import '../../../core/widgets/tipido_icon.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
+import '../data/sample_budget_data.dart';
+import '../models/budget_models.dart';
+import '../state/budget_store.dart';
+import '../utils/budget_calculator.dart';
+import '../widgets/period_selector_bar.dart';
 
 class BudgetScreen extends StatefulWidget {
-  const BudgetScreen({super.key});
+  const BudgetScreen({
+    super.key,
+    this.store,
+    this.initialPeriod = BudgetPeriod.monthly,
+  });
+
+  final BudgetStore? store;
+  final BudgetPeriod initialPeriod;
 
   @override
   State<BudgetScreen> createState() => _BudgetScreenState();
@@ -20,81 +32,136 @@ class BudgetScreen extends StatefulWidget {
 
 class _BudgetScreenState extends State<BudgetScreen> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+  BudgetStore? _localStore;
+  late BudgetPeriod _selectedPeriod;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedPeriod = widget.initialPeriod;
+  }
+
+  @override
+  void dispose() {
+    _localStore?.dispose();
+    super.dispose();
+  }
+
+  BudgetStore _resolveStore(BuildContext context) {
+    if (widget.store != null) {
+      return widget.store!;
+    }
+    final scoped = BudgetStoreScope.maybeOf(context);
+    if (scoped != null) {
+      return scoped;
+    }
+    return _localStore ??= BudgetStore();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final store = _resolveStore(context);
     final canPop = Navigator.of(context).canPop();
 
-    return Scaffold(
-      key: _scaffoldKey,
-      backgroundColor: AppColors.bgPrimary,
-      drawer: const TipidoNavigationDrawer(currentRoute: AppRoutes.budget),
-      body: SafeArea(
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(
-            parent: BouncingScrollPhysics(),
-          ),
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.lg,
-            AppSpacing.xl,
-            AppSpacing.xxl,
-          ),
-          children: [
-            Row(
+    return AnimatedBuilder(
+      animation: store,
+      builder: (context, _) {
+        final dailyExpenses = BudgetCalculator.filterDailyExpenses(
+          store.expenses,
+          store.referenceDate,
+        );
+        final dailyLimit = store.plan.dailyLimit;
+
+        return Scaffold(
+          key: _scaffoldKey,
+          backgroundColor: AppColors.bgPrimary,
+          drawer: const TipidoNavigationDrawer(currentRoute: AppRoutes.budget),
+          body: SafeArea(
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.lg,
+                AppSpacing.xl,
+                AppSpacing.xxl,
+              ),
               children: [
-                HamburgerMenuButton(
-                  onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-                ),
-                if (canPop) ...[
-                  AppSpacing.hXs,
-                  TipidoIconButton(
-                    tooltip: 'Back',
-                    icon: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      size: 18,
+                Row(
+                  children: [
+                    HamburgerMenuButton(
+                      onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                     ),
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
-                ],
-                const Expanded(
-                  child: Text(
-                    'My Budget',
-                    style: AppTextStyles.heading3,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                    if (canPop) ...[
+                      AppSpacing.hXs,
+                      TipidoIconButton(
+                        tooltip: 'Back',
+                        icon: const Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 18,
+                        ),
+                        onPressed: () => Navigator.of(context).maybePop(),
+                      ),
+                    ],
+                    const Expanded(
+                      child: Text(
+                        'My Budget',
+                        style: AppTextStyles.heading3,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    TipidoIconButton(
+                      tooltip: 'Edit budget settings',
+                      icon: const TipidoIcon(
+                        AppAssets.iconSettings,
+                        size: 20,
+                        color: AppColors.textPrimary,
+                      ),
+                      onPressed: () {},
+                    ),
+                  ],
                 ),
-                TipidoIconButton(
-                  tooltip: 'Edit budget settings',
-                  icon: const TipidoIcon(
-                    AppAssets.iconSettings,
-                    size: 20,
-                    color: AppColors.textPrimary,
+                AppSpacing.vMd,
+                PeriodSelectorBar(
+                  selectedPeriod: _selectedPeriod,
+                  onSelected: (period) {
+                    setState(() => _selectedPeriod = period);
+                  },
+                ),
+                AppSpacing.vMd,
+                TipidoCard(
+                  style: TipidoCardStyle.raised,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${_selectedPeriod.label.toUpperCase()} BUDGET',
+                        style: AppTextStyles.eyebrow,
+                      ),
+                      AppSpacing.vXs,
+                      Text(
+                        dailyLimit != null
+                            ? SampleBudgetData.formatPeso(dailyLimit)
+                            : 'Not set',
+                        style: AppTextStyles.heading1,
+                      ),
+                      AppSpacing.vXxs,
+                      Text(
+                        '${BudgetCalculator.dailyWindowLabel(store.referenceDate)} · '
+                        '${dailyExpenses.length} expense${dailyExpenses.length == 1 ? '' : 's'} today',
+                        style: AppTextStyles.bodySmall,
+                      ),
+                    ],
                   ),
-                  onPressed: () {},
                 ),
               ],
             ),
-            AppSpacing.vMd,
-            const TipidoCard(
-              style: TipidoCardStyle.raised,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('BUDGET ASSISTANT', style: AppTextStyles.eyebrow),
-                  AppSpacing.vXs,
-                  Text(
-                    'Track daily, weekly, and monthly spending limits.',
-                    style: AppTextStyles.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
