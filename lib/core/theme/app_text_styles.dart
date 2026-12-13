@@ -76,13 +76,18 @@ class AppTextStyles {
 
   static TextTheme get textTheme => const TextTheme(
         displayLarge: displayLarge,
-        headlineMedium: heading1,
-        headlineSmall: heading2,
+        displayMedium: heading1,
+        headlineLarge: heading1,
+        headlineMedium: heading2,
+        headlineSmall: heading3,
+        titleLarge: heading2,
         titleMedium: heading3,
+        titleSmall: bodyMedium,
         bodyLarge: bodyRegular,
         bodyMedium: bodyMedium,
         bodySmall: bodySmall,
         labelLarge: labelButton,
+        labelMedium: bodySmall,
         labelSmall: captionMicro,
       );
 }

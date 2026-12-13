@@ -35,7 +35,10 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      textTheme: AppTextStyles.textTheme,
+      textTheme: AppTextStyles.textTheme.apply(
+        bodyColor: AppColors.textPrimary,
+        displayColor: AppColors.textPrimary,
+      ),
       scaffoldBackgroundColor: AppColors.bgPrimary,
       dividerColor: AppColors.borderSubtle,
       appBarTheme: const AppBarTheme(
