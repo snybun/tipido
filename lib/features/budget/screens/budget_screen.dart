@@ -11,6 +11,7 @@ import '../../../core/widgets/tipido_icon.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
+import '../../home/widgets/dashboard_states.dart';
 import '../models/budget_models.dart';
 import '../state/budget_store.dart';
 import '../utils/budget_calculator.dart';
@@ -187,11 +188,21 @@ class _BudgetScreenState extends State<BudgetScreen> {
                   },
                 ),
                 AppSpacing.vMd,
-                BudgetOverviewCard(
-                  summary: summary,
-                  progressSection: SpendingProgressBar(summary: summary),
-                  onEditBudget: () => _openEditBudgets(store),
-                ),
+                if (!store.plan.hasAnyBudget)
+                  DashboardEmptyState(
+                    title: 'No budget created yet',
+                    message:
+                        'Set a daily, weekly, or monthly spending limit to track remaining balance and receive limit reminders.',
+                    actionLabel: 'Create Budget',
+                    onActionPressed: () => _openEditBudgets(store),
+                    icon: Icons.account_balance_wallet_outlined,
+                  )
+                else
+                  BudgetOverviewCard(
+                    summary: summary,
+                    progressSection: SpendingProgressBar(summary: summary),
+                    onEditBudget: () => _openEditBudgets(store),
+                  ),
                 AppSpacing.vMd,
                 SpendingHistoryCard(
                   period: _selectedPeriod,

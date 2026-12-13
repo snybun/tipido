@@ -314,6 +314,28 @@ class BudgetCalculator {
     return ((totalExpenses / limit) * 100).round();
   }
 
+  static BudgetLimitStatus evaluateLimitStatus({
+    required double? limit,
+    required double totalExpenses,
+    int warningThresholdPercent = 80,
+  }) {
+    if (limit == null || limit <= 0) {
+      return BudgetLimitStatus.noBudget;
+    }
+    if (totalExpenses > limit) {
+      return BudgetLimitStatus.overBudget;
+    }
+    final clampedThreshold = warningThresholdPercent.clamp(1, 100);
+    final usedPercent = calculateUsedPercent(
+      limit: limit,
+      totalExpenses: totalExpenses,
+    );
+    if (usedPercent >= clampedThreshold) {
+      return BudgetLimitStatus.nearLimit;
+    }
+    return BudgetLimitStatus.onTrack;
+  }
+
   static BudgetPeriodSummary summarizePeriod({
     required BudgetPlan plan,
     required List<BudgetExpense> expenses,
@@ -343,17 +365,11 @@ class BudgetCalculator {
       limit: limit,
       totalExpenses: totalSpent,
     );
-
-    final BudgetLimitStatus status;
-    if (limit == null || limit <= 0) {
-      status = BudgetLimitStatus.noBudget;
-    } else if (totalSpent > limit) {
-      status = BudgetLimitStatus.overBudget;
-    } else if (usedPercent >= plan.reminderThresholdPercent) {
-      status = BudgetLimitStatus.nearLimit;
-    } else {
-      status = BudgetLimitStatus.onTrack;
-    }
+    final status = evaluateLimitStatus(
+      limit: limit,
+      totalExpenses: totalSpent,
+      warningThresholdPercent: plan.reminderThresholdPercent,
+    );
 
     return BudgetPeriodSummary(
       period: period,

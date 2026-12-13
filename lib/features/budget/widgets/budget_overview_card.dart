@@ -168,9 +168,26 @@ class BudgetOverviewCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     AppSpacing.vXxs,
-                    Text(
-                      SampleBudgetData.formatPeso(summary.limit!),
-                      style: AppTextStyles.heading3,
+                    Row(
+                      children: [
+                        Text(
+                          SampleBudgetData.formatPeso(summary.limit!),
+                          style: AppTextStyles.heading3,
+                        ),
+                        if (onEditBudget != null) ...[
+                          AppSpacing.hXs,
+                          GestureDetector(
+                            onTap: onEditBudget,
+                            child: Text(
+                              'Edit',
+                              style: AppTextStyles.captionMicro.copyWith(
+                                color: AppColors.textAccent,
+                                fontWeight: AppFontWeights.semiBold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ],
                 ),
