@@ -50,6 +50,7 @@ class SpendingHistoryCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
+                flex: 3,
                 child: Text(
                   period.historyTitle,
                   style: AppTextStyles.heading3,
@@ -58,11 +59,15 @@ class SpendingHistoryCard extends StatelessWidget {
                 ),
               ),
               AppSpacing.hSm,
-              Text(
-                subtitle,
-                style: AppTextStyles.captionMicro,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              Flexible(
+                flex: 2,
+                child: Text(
+                  subtitle,
+                  style: AppTextStyles.captionMicro,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                ),
               ),
             ],
           ),

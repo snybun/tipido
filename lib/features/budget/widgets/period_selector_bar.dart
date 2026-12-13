@@ -54,6 +54,8 @@ class PeriodSelectorBar extends StatelessWidget {
                         ? AppFontWeights.semiBold
                         : AppFontWeights.medium,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ),

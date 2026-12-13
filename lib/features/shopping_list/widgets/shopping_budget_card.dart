@@ -36,56 +36,59 @@ class ShoppingBudgetCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                const Text(
                   'BUDGET IMPACT',
                   style: AppTextStyles.accentEyebrow,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              AppSpacing.hXs,
-              Wrap(
-                spacing: 4,
-                children: BudgetPeriod.values.map((period) {
-                  final selected = period == selectedPeriod;
-                  return GestureDetector(
-                    onTap: () => onSelectPeriod(period),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? AppColors.accentPrimary
-                            : AppColors.bgSurface,
-                        borderRadius: AppRadius.full,
-                        border: Border.all(
+                Wrap(
+                  spacing: 4,
+                  runSpacing: 4,
+                  children: BudgetPeriod.values.map((period) {
+                    final selected = period == selectedPeriod;
+                    return GestureDetector(
+                      onTap: () => onSelectPeriod(period),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
                           color: selected
                               ? AppColors.accentPrimary
-                              : AppColors.borderSubtle,
+                              : AppColors.bgSurface,
+                          borderRadius: AppRadius.full,
+                          border: Border.all(
+                            color: selected
+                                ? AppColors.accentPrimary
+                                : AppColors.borderSubtle,
+                          ),
+                        ),
+                        child: Text(
+                          period.label,
+                          style: AppTextStyles.captionMicro.copyWith(
+                            fontSize: 10,
+                            color: selected
+                                ? AppColors.textOnAccent
+                                : AppColors.textSecondary,
+                            fontWeight: selected
+                                ? AppFontWeights.semiBold
+                                : AppFontWeights.medium,
+                          ),
                         ),
                       ),
-                      child: Text(
-                        period.label,
-                        style: AppTextStyles.captionMicro.copyWith(
-                          fontSize: 10,
-                          color: selected
-                              ? AppColors.textOnAccent
-                              : AppColors.textSecondary,
-                          fontWeight: selected
-                              ? AppFontWeights.semiBold
-                              : AppFontWeights.medium,
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ],
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
           ),
           AppSpacing.vSm,
           if (!comparison.hasBudget) ...[
@@ -136,26 +139,30 @@ class ShoppingBudgetCard extends StatelessWidget {
                   ),
                 ),
                 AppSpacing.hXs,
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xs,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: comparison.exceedsBudget
-                        ? AppColors.statusDanger.withValues(alpha: 0.14)
-                        : AppColors.bgSurface,
-                    borderRadius: AppRadius.full,
-                  ),
-                  child: Text(
-                    comparison.exceedsBudget
-                        ? 'Over by ${SampleShoppingListData.formatPeso(comparison.shortfallAmount)}'
-                        : 'Within Budget',
-                    style: AppTextStyles.captionMicro.copyWith(
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xs,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
                       color: comparison.exceedsBudget
-                          ? AppColors.statusDanger
-                          : AppColors.textAccent,
-                      fontWeight: AppFontWeights.semiBold,
+                          ? AppColors.statusDanger.withValues(alpha: 0.14)
+                          : AppColors.bgSurface,
+                      borderRadius: AppRadius.full,
+                    ),
+                    child: Text(
+                      comparison.exceedsBudget
+                          ? 'Over by ${SampleShoppingListData.formatPeso(comparison.shortfallAmount)}'
+                          : 'Within Budget',
+                      style: AppTextStyles.captionMicro.copyWith(
+                        color: comparison.exceedsBudget
+                            ? AppColors.statusDanger
+                            : AppColors.textAccent,
+                        fontWeight: AppFontWeights.semiBold,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ),

@@ -1,4 +1,5 @@
 import '../../../core/constants/app_assets.dart';
+import '../../../core/utils/currency_formatter.dart';
 import '../models/product.dart';
 import '../models/product_category.dart';
 
@@ -505,17 +506,7 @@ class SampleProductsData {
     return products.where((product) => product.categoryId == categoryId).length;
   }
 
-  static String formatPeso(double amount) {
-    final whole = amount.round().toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < whole.length; i++) {
-      final remaining = whole.length - i;
-      if (i > 0 && remaining % 3 == 0) {
-        buffer.write(',');
-      }
-      buffer.write(whole[i]);
-    }
-    return '₱$buffer';
-  }
+  static String formatPeso(double amount) =>
+      CurrencyFormatter.formatPeso(amount);
 }
 

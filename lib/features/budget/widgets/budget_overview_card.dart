@@ -108,12 +108,15 @@ class BudgetOverviewCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
+                flex: 3,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
                       'REMAINING BALANCE',
                       style: AppTextStyles.eyebrow,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     AppSpacing.vXxs,
                     Text(
@@ -124,25 +127,32 @@ class BudgetOverviewCard extends StatelessWidget {
                             ? AppColors.statusDanger
                             : AppColors.textPrimary,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
               AppSpacing.hSm,
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xs,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: _statusBackground(summary.status),
-                  borderRadius: AppRadius.full,
-                ),
-                child: Text(
-                  _statusLabel(summary),
-                  style: AppTextStyles.captionMicro.copyWith(
-                    color: _statusForeground(summary.status),
-                    fontWeight: AppFontWeights.semiBold,
+              Flexible(
+                flex: 2,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _statusBackground(summary.status),
+                    borderRadius: AppRadius.full,
+                  ),
+                  child: Text(
+                    _statusLabel(summary),
+                    style: AppTextStyles.captionMicro.copyWith(
+                      color: _statusForeground(summary.status),
+                      fontWeight: AppFontWeights.semiBold,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),
@@ -168,18 +178,18 @@ class BudgetOverviewCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     AppSpacing.vXxs,
-                    Row(
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Flexible(
-                          child: Text(
-                            SampleBudgetData.formatPeso(summary.limit!),
-                            style: AppTextStyles.heading3,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                        Text(
+                          SampleBudgetData.formatPeso(summary.limit!),
+                          style: AppTextStyles.heading3,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        if (onEditBudget != null) ...[
-                          AppSpacing.hXs,
+                        if (onEditBudget != null)
                           GestureDetector(
                             onTap: onEditBudget,
                             child: Text(
@@ -190,30 +200,35 @@ class BudgetOverviewCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                        ],
                       ],
                     ),
                   ],
                 ),
               ),
               AppSpacing.hSm,
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  const Text(
-                    'Total Expenses',
-                    style: AppTextStyles.captionMicro,
-                  ),
-                  AppSpacing.vXxs,
-                  Text(
-                    SampleBudgetData.formatPeso(summary.totalExpenses),
-                    style: AppTextStyles.heading3.copyWith(
-                      color: summary.isOverBudget
-                          ? AppColors.statusDanger
-                          : AppColors.textPrimary,
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const Text(
+                      'Total Expenses',
+                      style: AppTextStyles.captionMicro,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
-                ],
+                    AppSpacing.vXxs,
+                    Text(
+                      SampleBudgetData.formatPeso(summary.totalExpenses),
+                      style: AppTextStyles.heading3.copyWith(
+                        color: summary.isOverBudget
+                            ? AppColors.statusDanger
+                            : AppColors.textPrimary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

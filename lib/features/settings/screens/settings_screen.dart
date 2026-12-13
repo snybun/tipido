@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
@@ -96,12 +97,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
     setState(() => _isSigningOut = true);
     final navigator = Navigator.of(context);
+    final clearPrivateStores = TipidoApp.capturePrivateStoreCleanup(context);
     try {
       await authService.signOut();
     } catch (_) {
       // Still clear local session and route to login if Firebase is unconfigured.
     }
     profileStore.clearOnSignOut();
+    clearPrivateStores();
     if (!mounted) {
       return;
     }

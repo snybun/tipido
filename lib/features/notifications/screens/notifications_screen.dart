@@ -198,61 +198,66 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   ],
                 ),
                 AppSpacing.vMd,
-                Row(
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
                   children: [
-                    Expanded(
-                      child: Text(
-                        unreadCount == 0
-                            ? 'All caught up'
-                            : '$unreadCount Unread ${unreadCount == 1 ? 'Notification' : 'Notifications'}',
-                        style: AppTextStyles.heading3,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                    Text(
+                      unreadCount == 0
+                          ? 'All caught up'
+                          : '$unreadCount Unread ${unreadCount == 1 ? 'Notification' : 'Notifications'}',
+                      style: AppTextStyles.heading3,
                     ),
-                    AppSpacing.hXs,
-                    GestureDetector(
-                      onTap: () => setState(() => _unreadOnly = !_unreadOnly),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: _unreadOnly
-                              ? AppColors.accentSoft
-                              : AppColors.bgSurfaceInset,
-                          borderRadius: AppRadius.full,
-                          border: Border.all(
-                            color: _unreadOnly
-                                ? AppColors.accentPrimary
-                                : AppColors.borderSubtle,
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xxs,
+                      children: [
+                        GestureDetector(
+                          onTap: () =>
+                              setState(() => _unreadOnly = !_unreadOnly),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _unreadOnly
+                                  ? AppColors.accentSoft
+                                  : AppColors.bgSurfaceInset,
+                              borderRadius: AppRadius.full,
+                              border: Border.all(
+                                color: _unreadOnly
+                                    ? AppColors.accentPrimary
+                                    : AppColors.borderSubtle,
+                              ),
+                            ),
+                            child: Text(
+                              'Unread',
+                              style: AppTextStyles.captionMicro.copyWith(
+                                color: _unreadOnly
+                                    ? AppColors.textAccent
+                                    : AppColors.textSecondary,
+                                fontWeight: AppFontWeights.semiBold,
+                              ),
+                            ),
                           ),
                         ),
-                        child: Text(
-                          'Unread',
-                          style: AppTextStyles.captionMicro.copyWith(
-                            color: _unreadOnly
-                                ? AppColors.textAccent
-                                : AppColors.textSecondary,
-                            fontWeight: AppFontWeights.semiBold,
+                        if (unreadCount > 0)
+                          GestureDetector(
+                            onTap: store.markAllAsRead,
+                            child: Text(
+                              'Mark all read',
+                              style: AppTextStyles.captionMicro.copyWith(
+                                color: AppColors.textAccent,
+                                fontWeight: AppFontWeights.semiBold,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
+                      ],
                     ),
-                    if (unreadCount > 0) ...[
-                      AppSpacing.hXs,
-                      GestureDetector(
-                        onTap: store.markAllAsRead,
-                        child: Text(
-                          'Mark all read',
-                          style: AppTextStyles.captionMicro.copyWith(
-                            color: AppColors.textAccent,
-                            fontWeight: AppFontWeights.semiBold,
-                          ),
-                        ),
-                      ),
-                    ],
                   ],
                 ),
                 AppSpacing.vSm,

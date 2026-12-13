@@ -56,6 +56,7 @@ class StoreListingCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
+            flex: 3,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -119,35 +120,42 @@ class StoreListingCard extends StatelessWidget {
             ),
           ),
           AppSpacing.hSm,
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                priceText,
-                style: listing.hasValidPrice
-                    ? AppTextStyles.heading3.copyWith(
-                        color: isCheapest
-                            ? AppColors.textAccent
-                            : AppColors.textPrimary,
-                      )
-                    : AppTextStyles.bodySmall,
-              ),
-              if (differenceFromLowest != null) ...[
-                AppSpacing.vXxs,
+          Flexible(
+            flex: 2,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
                 Text(
-                  differenceFromLowest == 0
-                      ? (savingsVsHighest != null && savingsVsHighest! > 0
-                          ? 'Save ${SampleComparisonData.formatPeso(savingsVsHighest!)} vs highest'
-                          : 'Lowest price')
-                      : '+${SampleComparisonData.formatPeso(differenceFromLowest!)} vs lowest',
-                  style: AppTextStyles.captionMicro.copyWith(
-                    color: differenceFromLowest == 0
-                        ? AppColors.textAccent
-                        : AppColors.textSecondary,
-                  ),
+                  priceText,
+                  style: listing.hasValidPrice
+                      ? AppTextStyles.heading3.copyWith(
+                          color: isCheapest
+                              ? AppColors.textAccent
+                              : AppColors.textPrimary,
+                        )
+                      : AppTextStyles.bodySmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
+                if (differenceFromLowest != null) ...[
+                  AppSpacing.vXxs,
+                  Text(
+                    differenceFromLowest == 0
+                        ? (savingsVsHighest != null && savingsVsHighest! > 0
+                            ? 'Save ${SampleComparisonData.formatPeso(savingsVsHighest!)} vs highest'
+                            : 'Lowest price')
+                        : '+${SampleComparisonData.formatPeso(differenceFromLowest!)} vs lowest',
+                    style: AppTextStyles.captionMicro.copyWith(
+                      color: differenceFromLowest == 0
+                          ? AppColors.textAccent
+                          : AppColors.textSecondary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ],
       ),

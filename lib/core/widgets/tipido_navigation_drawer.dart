@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app.dart';
 import '../../features/auth/models/auth_user.dart';
 import '../../features/auth/services/auth_service.dart';
 import '../../features/profile/state/profile_store.dart';
@@ -129,7 +130,7 @@ class TipidoNavigationDrawer extends StatelessWidget {
   ) async {
     final navigator = Navigator.of(context);
     final authService = AuthServiceScope.of(context);
-    final profileStore = ProfileStoreScope.maybeOf(context);
+    final clearPrivateStores = TipidoApp.capturePrivateStoreCleanup(context);
 
     navigator.pop();
 
@@ -143,7 +144,7 @@ class TipidoNavigationDrawer extends StatelessWidget {
       } catch (_) {
         // Still route to login if Firebase is not configured yet.
       }
-      profileStore?.clearOnSignOut();
+      clearPrivateStores();
       navigator.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
       return;
     }
