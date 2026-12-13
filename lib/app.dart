@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 
+import 'core/theme/app_theme.dart';
+
 class TipidoApp extends StatelessWidget {
   const TipidoApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       title: 'Tipido',
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
+      theme: AppTheme.lightTheme,
+      home: const Scaffold(
         body: Center(
           child: Text('Tipido'),
         ),
