@@ -6,6 +6,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/hamburger_menu_button.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/tipido_card.dart';
+import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../auth/services/auth_service.dart';
 import '../data/sample_dashboard_data.dart';
 import '../models/dashboard_models.dart';
@@ -84,6 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.bgPrimary,
+      drawer: const TipidoNavigationDrawer(currentRoute: AppRoutes.home),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
