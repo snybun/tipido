@@ -8,6 +8,7 @@ import '../../auth/services/auth_service.dart';
 import '../data/sample_dashboard_data.dart';
 import '../models/dashboard_models.dart';
 import '../widgets/budget_overview_card.dart';
+import '../widgets/category_chip_card.dart';
 import '../widgets/dashboard_header.dart';
 import '../widgets/dashboard_search_bar.dart';
 import '../widgets/product_deal_card.dart';
@@ -23,6 +24,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _searchController = TextEditingController();
   String _searchQuery = '';
+  String? _selectedCategoryId;
 
   @override
   void dispose() {
@@ -43,18 +45,23 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  void _toggleCategory(String categoryId) {
+    setState(() {
+      _selectedCategoryId =
+          _selectedCategoryId == categoryId ? null : categoryId;
+    });
+  }
+
   List<DashboardProduct> _filterProducts(List<DashboardProduct> items) {
-    if (_searchQuery.isEmpty) {
-      return items;
-    }
     final query = _searchQuery.toLowerCase();
-    return items
-        .where(
-          (item) =>
-              item.name.toLowerCase().contains(query) ||
-              item.storeName.toLowerCase().contains(query),
-        )
-        .toList();
+    return items.where((item) {
+      final matchesCategory =
+          _selectedCategoryId == null || item.categoryId == _selectedCategoryId;
+      final matchesQuery = query.isEmpty ||
+          item.name.toLowerCase().contains(query) ||
+          item.storeName.toLowerCase().contains(query);
+      return matchesCategory && matchesQuery;
+    }).toList();
   }
 
   void _openCompare() {
@@ -116,6 +123,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
+            ),
+            AppSpacing.vLg,
+            SectionHeader(
+              title: 'Popular Categories',
+              actionLabel: 'See all',
+              onActionPressed: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.explore),
+            ),
+            AppSpacing.vSm,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: SampleDashboardData.categories.map((category) {
+                return CategoryChipCard(
+                  category: category,
+                  isSelected: _selectedCategoryId == category.id,
+                  onTap: () => _toggleCategory(category.id),
+                );
+              }).toList(),
             ),
             AppSpacing.vLg,
             SectionHeader(
