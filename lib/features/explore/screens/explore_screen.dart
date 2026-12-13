@@ -11,6 +11,7 @@ import '../../../core/widgets/tipido_icon.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
 import '../../../core/widgets/tipido_text_field.dart';
+import '../../favorites/state/favorites_store.dart';
 import '../../home/widgets/dashboard_states.dart';
 import '../../shopping_list/state/shopping_list_store.dart';
 import '../data/sample_products_data.dart';
@@ -141,6 +142,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   @override
   Widget build(BuildContext context) {
     final shoppingListStore = ShoppingListStoreScope.maybeOf(context);
+    final favoritesStore = FavoritesStoreScope.maybeOf(context);
     final visibleProducts = ProductFilter.apply(
       products: SampleProductsData.products,
       query: _searchQuery,
@@ -322,6 +324,23 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       SampleProductsData.categoryById(product.categoryId)?.name,
                   inListQuantity:
                       shoppingListStore?.quantityForProduct(product.id) ?? 0,
+                  isFavorite: favoritesStore?.isFavorite(product.id) ?? false,
+                  onToggleFavorite: favoritesStore == null
+                      ? null
+                      : () {
+                          final saved = favoritesStore.toggleProduct(product);
+                          ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  saved
+                                      ? 'Saved ${product.name} to Favorites'
+                                      : 'Removed ${product.name} from Favorites',
+                                ),
+                              ),
+                            );
+                        },
                   onAddToList: shoppingListStore == null
                       ? null
                       : () {

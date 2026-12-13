@@ -9,8 +9,10 @@ import '../../features/expenses/screens/expense_tracker_screen.dart';
 import '../../features/explore/models/product.dart';
 import '../../features/explore/screens/explore_screen.dart';
 import '../../features/explore/screens/product_details_screen.dart';
+import '../../features/favorites/screens/favorites_screen.dart';
 import '../../features/home/initial_screen.dart';
 import '../../features/home/screens/home_screen.dart';
+import '../../features/notifications/screens/notifications_screen.dart';
 import '../../features/settings/theme_preview_screen.dart';
 import '../../features/shopping_list/screens/shopping_list_screen.dart';
 import '../constants/app_constants.dart';
@@ -90,22 +92,12 @@ class AppRouter {
       case AppRoutes.favorites:
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const FeaturePlaceholderScreen(
-            title: 'Favorites',
-            subtitle:
-                'Saved products and favorite store deals will appear here once added.',
-            route: AppRoutes.favorites,
-          ),
+          builder: (_) => const FavoritesScreen(),
         );
       case AppRoutes.notifications:
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const FeaturePlaceholderScreen(
-            title: 'Notifications',
-            subtitle:
-                'Budget alerts and price reminders will be implemented in the notifications phase.',
-            route: AppRoutes.notifications,
-          ),
+          builder: (_) => const NotificationsScreen(),
         );
       case AppRoutes.profile:
         return MaterialPageRoute<void>(
