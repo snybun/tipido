@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'core/constants/app_constants.dart';
+import 'core/constants/app_routes.dart';
+import 'core/navigation/app_router.dart';
 import 'core/theme/app_theme.dart';
 
 class TipidoApp extends StatelessWidget {
@@ -12,11 +14,8 @@ class TipidoApp extends StatelessWidget {
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const Scaffold(
-        body: Center(
-          child: Text(AppConstants.appName),
-        ),
-      ),
+      initialRoute: AppRoutes.initial,
+      onGenerateRoute: AppRouter.onGenerateRoute,
     );
   }
 }
