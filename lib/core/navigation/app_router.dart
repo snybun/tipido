@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/home/initial_screen.dart';
+import '../../features/settings/theme_preview_screen.dart';
 import '../constants/app_constants.dart';
 import '../constants/app_routes.dart';
 
@@ -13,6 +14,11 @@ class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const InitialScreen(),
+        );
+      case AppRoutes.themePreview:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const ThemePreviewScreen(),
         );
       default:
         return MaterialPageRoute<void>(

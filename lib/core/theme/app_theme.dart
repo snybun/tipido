@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
@@ -42,6 +43,11 @@ class AppTheme {
       ),
       scaffoldBackgroundColor: AppColors.bgPrimary,
       dividerColor: AppColors.borderSubtle,
+      dividerTheme: const DividerThemeData(
+        color: AppColors.borderSubtle,
+        thickness: 1,
+        space: 1,
+      ),
       iconTheme: const IconThemeData(
         color: AppColors.textPrimary,
         size: 24,
@@ -53,6 +59,20 @@ class AppTheme {
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         titleTextStyle: AppTextStyles.heading3,
+        systemOverlayStyle: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.bgSurface,
+        selectedColor: AppColors.accentSoft,
+        labelStyle: AppTextStyles.bodySmall.copyWith(
+          color: AppColors.textPrimary,
+        ),
+        side: const BorderSide(color: AppColors.borderSubtle),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.full),
       ),
       cardTheme: const CardThemeData(
         color: AppColors.bgSurfaceElevated,
