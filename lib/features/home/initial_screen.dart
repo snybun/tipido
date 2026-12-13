@@ -1,9 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/constants/app_routes.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/tipido_brand_mark.dart';
+import '../../core/widgets/tipido_secondary_button.dart';
 
 class InitialScreen extends StatelessWidget {
   const InitialScreen({super.key});
@@ -18,24 +22,24 @@ class InitialScreen extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: 28,
-              vertical: AppConstants.spacingXl,
+              vertical: AppSpacing.xl,
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const SizedBox(height: AppConstants.spacing2xl),
+                AppSpacing.vXxl,
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const TipidoBrandMark(),
-                    const SizedBox(height: AppConstants.spacingMd),
+                    AppSpacing.vMd,
                     const Text(
                       AppConstants.appName,
                       style: AppTextStyles.displayLarge,
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: AppConstants.spacingMd),
+                    AppSpacing.vMd,
                     Text(
                       AppConstants.splashSubtitle,
                       style: AppTextStyles.bodyRegular.copyWith(
@@ -46,36 +50,41 @@ class InitialScreen extends StatelessWidget {
                   ],
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(bottom: AppConstants.spacingXl),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xl),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
                         width: 136,
                         height: 6,
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: AppColors.bgSurfaceInset,
-                          borderRadius: BorderRadius.circular(
-                            AppConstants.radiusFull,
-                          ),
+                          borderRadius: AppRadius.full,
                         ),
                         alignment: Alignment.centerLeft,
                         child: Container(
                           width: 56,
                           height: 6,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: AppColors.accentPrimary,
-                            borderRadius: BorderRadius.circular(
-                              AppConstants.radiusFull,
-                            ),
+                            borderRadius: AppRadius.full,
                           ),
                         ),
                       ),
-                      const SizedBox(height: AppConstants.spacingSm),
+                      AppSpacing.vSm,
                       const Text(
                         AppConstants.splashLoadingLabel,
                         style: AppTextStyles.captionMicro,
                         textAlign: TextAlign.center,
+                      ),
+                      AppSpacing.vSm,
+                      TipidoGhostButton(
+                        label: 'Preview Design System',
+                        onPressed: () {
+                          Navigator.of(context).pushNamed(
+                            AppRoutes.themePreview,
+                          );
+                        },
                       ),
                     ],
                   ),

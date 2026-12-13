@@ -2,15 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../constants/app_assets.dart';
-import '../constants/app_constants.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_shadows.dart';
 
 class TipidoBrandMark extends StatelessWidget {
   const TipidoBrandMark({
     super.key,
     this.size = 84,
     this.glyphSize = 44,
-    this.borderRadius = AppConstants.radiusXl,
+    this.borderRadius = AppRadius.xl,
   });
 
   final double size;
@@ -25,18 +26,7 @@ class TipidoBrandMark extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.accentPrimary,
         borderRadius: BorderRadius.circular(borderRadius),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.accentShadowDark,
-            offset: Offset(4, 6),
-            blurRadius: 14,
-          ),
-          BoxShadow(
-            color: AppColors.accentShadowLight,
-            offset: Offset(-3, -3),
-            blurRadius: 8,
-          ),
-        ],
+        boxShadow: AppShadows.buttonAccent,
       ),
       alignment: Alignment.center,
       child: SvgPicture.asset(

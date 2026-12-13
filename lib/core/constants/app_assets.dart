@@ -2,4 +2,18 @@ class AppAssets {
   AppAssets._();
 
   static const String brandGlyph = 'assets/icons/tipido_brand_glyph.svg';
+
+  // Design system minimal line icons (24 x 24 px, 1.75 px stroke)
+  static const String iconMenu = 'assets/icons/icon_menu.svg';
+  static const String iconHome = 'assets/icons/icon_home.svg';
+  static const String iconExplore = 'assets/icons/icon_explore.svg';
+  static const String iconCategories = 'assets/icons/icon_categories.svg';
+  static const String iconBudget = 'assets/icons/icon_budget.svg';
+  static const String iconAiAssistant = 'assets/icons/icon_ai_assistant.svg';
+  static const String iconSaved = 'assets/icons/icon_saved.svg';
+  static const String iconSettings = 'assets/icons/icon_settings.svg';
+  static const String iconSearch = 'assets/icons/icon_search.svg';
+  static const String iconClose = 'assets/icons/icon_close.svg';
+  static const String iconChevronRight = 'assets/icons/icon_chevron_right.svg';
+  static const String iconPlus = 'assets/icons/icon_plus.svg';
 }
