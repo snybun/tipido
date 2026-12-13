@@ -17,6 +17,7 @@ import '../models/profile_models.dart';
 import '../state/profile_store.dart';
 import '../widgets/edit_profile_sheet.dart';
 import '../widgets/profile_avatar.dart';
+import '../widgets/profile_image_picker_sheet.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
@@ -70,6 +71,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(content: Text('Updated display name to $updatedName')),
+      );
+  }
+
+  Future<void> _openImagePicker(
+    ProfileStore profileStore,
+    UserProfile profile,
+  ) async {
+    final selected = await showProfileImagePickerSheet(
+      context,
+      currentSelection: profile.photoSelection,
+    );
+    if (selected == null || !mounted) {
+      return;
+    }
+    profileStore.updatePhotoSelection(
+      uid: profile.uid,
+      selection: selected,
+    );
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(content: Text('Profile picture updated')),
       );
   }
 
@@ -152,6 +175,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         profile: profile,
                         size: 76,
                         showEditBadge: true,
+                        onTap: () => _openImagePicker(profileStore, profile),
+                      ),
+                      AppSpacing.vXxs,
+                      GestureDetector(
+                        onTap: () => _openImagePicker(profileStore, profile),
+                        child: Text(
+                          'Change photo',
+                          style: AppTextStyles.captionMicro.copyWith(
+                            color: AppColors.textAccent,
+                            fontWeight: AppFontWeights.semiBold,
+                          ),
+                        ),
                       ),
                       AppSpacing.vSm,
                       Text(
