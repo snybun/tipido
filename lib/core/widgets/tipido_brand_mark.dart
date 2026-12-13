@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_assets.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
+import '../theme/app_shadows.dart';
 
 class TipidoBrandMark extends StatelessWidget {
   const TipidoBrandMark({
@@ -25,18 +26,7 @@ class TipidoBrandMark extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.accentPrimary,
         borderRadius: BorderRadius.circular(borderRadius),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.accentShadowDark,
-            offset: Offset(4, 6),
-            blurRadius: 14,
-          ),
-          BoxShadow(
-            color: AppColors.accentShadowLight,
-            offset: Offset(-3, -3),
-            blurRadius: 8,
-          ),
-        ],
+        boxShadow: AppShadows.buttonAccent,
       ),
       alignment: Alignment.center,
       child: SvgPicture.asset(

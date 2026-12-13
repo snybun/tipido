@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
+import '../theme/app_shadows.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 
@@ -51,20 +52,7 @@ class _TipidoPrimaryButtonState extends State<TipidoPrimaryButton> {
         decoration: BoxDecoration(
           color: backgroundColor,
           borderRadius: AppRadius.button,
-          boxShadow: _isEnabled && !_isPressed
-              ? const [
-                  BoxShadow(
-                    color: AppColors.accentShadowDark,
-                    offset: Offset(4, 6),
-                    blurRadius: 14,
-                  ),
-                  BoxShadow(
-                    color: AppColors.accentShadowLight,
-                    offset: Offset(-3, -3),
-                    blurRadius: 8,
-                  ),
-                ]
-              : null,
+          boxShadow: _isEnabled && !_isPressed ? AppShadows.buttonAccent : null,
         ),
         child: Row(
           mainAxisSize:

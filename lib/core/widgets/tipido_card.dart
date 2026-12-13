@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
+import '../theme/app_shadows.dart';
 import '../theme/app_spacing.dart';
 
 enum TipidoCardStyle {
@@ -24,18 +25,7 @@ class TipidoCardDecoration {
           color: AppColors.bgSurface,
           borderRadius: borderRadius,
           border: Border.all(color: AppColors.borderHighlight),
-          boxShadow: const [
-            BoxShadow(
-              color: AppColors.shadowDark,
-              offset: Offset(6, 6),
-              blurRadius: 16,
-            ),
-            BoxShadow(
-              color: AppColors.shadowLight,
-              offset: Offset(-6, -6),
-              blurRadius: 14,
-            ),
-          ],
+          boxShadow: AppShadows.cardRaised,
         );
       case TipidoCardStyle.elevated:
         return BoxDecoration(
@@ -54,18 +44,7 @@ class TipidoCardDecoration {
           color: AppColors.accentSoft,
           borderRadius: borderRadius,
           border: Border.all(color: AppColors.accentPrimary),
-          boxShadow: const [
-            BoxShadow(
-              color: AppColors.shadowDark,
-              offset: Offset(6, 6),
-              blurRadius: 16,
-            ),
-            BoxShadow(
-              color: AppColors.shadowLight,
-              offset: Offset(-6, -6),
-              blurRadius: 14,
-            ),
-          ],
+          boxShadow: AppShadows.cardRaised,
         );
     }
   }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
+import '../theme/app_shadows.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 
@@ -57,20 +58,7 @@ class _TipidoSecondaryButtonState extends State<TipidoSecondaryButton> {
           color: backgroundColor,
           borderRadius: AppRadius.button,
           border: Border.all(color: borderColor),
-          boxShadow: _isEnabled && !_isPressed
-              ? const [
-                  BoxShadow(
-                    color: Color(0x99C4C9D6),
-                    offset: Offset(4, 4),
-                    blurRadius: 10,
-                  ),
-                  BoxShadow(
-                    color: Color(0xF2FFFFFF),
-                    offset: Offset(-4, -4),
-                    blurRadius: 10,
-                  ),
-                ]
-              : null,
+          boxShadow: _isEnabled && !_isPressed ? AppShadows.buttonRaised : null,
         ),
         child: Row(
           mainAxisSize:
@@ -193,20 +181,7 @@ class _TipidoIconButtonState extends State<TipidoIconButton> {
                 ? AppColors.borderSubtle
                 : AppColors.borderHighlight,
           ),
-          boxShadow: _isEnabled && !_isPressed
-              ? const [
-                  BoxShadow(
-                    color: Color(0x99C4C9D6),
-                    offset: Offset(4, 4),
-                    blurRadius: 10,
-                  ),
-                  BoxShadow(
-                    color: Color(0xF2FFFFFF),
-                    offset: Offset(-4, -4),
-                    blurRadius: 10,
-                  ),
-                ]
-              : null,
+          boxShadow: _isEnabled && !_isPressed ? AppShadows.buttonRaised : null,
         ),
         child: widget.icon,
       ),
