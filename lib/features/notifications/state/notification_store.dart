@@ -154,6 +154,48 @@ class NotificationStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  void markAsRead(String id) {
+    final index = _notifications.indexWhere((item) => item.id == id);
+    if (index == -1 || _notifications[index].isRead) {
+      return;
+    }
+    _notifications[index] = _notifications[index].copyWith(isRead: true);
+    notifyListeners();
+  }
+
+  void markAsUnread(String id) {
+    final index = _notifications.indexWhere((item) => item.id == id);
+    if (index == -1 || !_notifications[index].isRead) {
+      return;
+    }
+    _notifications[index] = _notifications[index].copyWith(isRead: false);
+    notifyListeners();
+  }
+
+  void toggleRead(String id) {
+    final index = _notifications.indexWhere((item) => item.id == id);
+    if (index == -1) {
+      return;
+    }
+    final current = _notifications[index];
+    _notifications[index] = current.copyWith(isRead: !current.isRead);
+    notifyListeners();
+  }
+
+  void markAllAsRead() {
+    var changed = false;
+    for (var i = 0; i < _notifications.length; i++) {
+      if (!_notifications[i].isRead &&
+          _preferences.isEnabledFor(_notifications[i].type)) {
+        _notifications[i] = _notifications[i].copyWith(isRead: true);
+        changed = true;
+      }
+    }
+    if (changed) {
+      notifyListeners();
+    }
+  }
+
   void dismissNotification(String id) {
     final index = _notifications.indexWhere((item) => item.id == id);
     if (index == -1) {

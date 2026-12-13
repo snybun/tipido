@@ -31,6 +31,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   NotificationStore? _localStore;
   NotificationType? _typeFilter;
+  bool _unreadOnly = false;
 
   @override
   void dispose() {
@@ -49,7 +50,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return _localStore ??= NotificationStore();
   }
 
-  void _handleAction(AppNotification item) {
+  void _handleAction(NotificationStore store, AppNotification item) {
+    store.markAsRead(item.id);
     if (item.actionRoute == null) {
       return;
     }
@@ -77,7 +79,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return AnimatedBuilder(
       animation: store,
       builder: (context, _) {
-        final visible = store.filtered(typeFilter: _typeFilter);
+        final unreadCount = store.unreadCount;
+        final visible = store.filtered(
+          typeFilter: _typeFilter,
+          unreadOnly: _unreadOnly,
+        );
 
         return Scaffold(
           key: _scaffoldKey,
@@ -134,6 +140,64 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   ],
                 ),
                 AppSpacing.vMd,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        unreadCount == 0
+                            ? 'All caught up'
+                            : '$unreadCount Unread ${unreadCount == 1 ? 'Notification' : 'Notifications'}',
+                        style: AppTextStyles.heading3,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    AppSpacing.hXs,
+                    GestureDetector(
+                      onTap: () => setState(() => _unreadOnly = !_unreadOnly),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _unreadOnly
+                              ? AppColors.accentSoft
+                              : AppColors.bgSurfaceInset,
+                          borderRadius: AppRadius.full,
+                          border: Border.all(
+                            color: _unreadOnly
+                                ? AppColors.accentPrimary
+                                : AppColors.borderSubtle,
+                          ),
+                        ),
+                        child: Text(
+                          'Unread',
+                          style: AppTextStyles.captionMicro.copyWith(
+                            color: _unreadOnly
+                                ? AppColors.textAccent
+                                : AppColors.textSecondary,
+                            fontWeight: AppFontWeights.semiBold,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (unreadCount > 0) ...[
+                      AppSpacing.hXs,
+                      GestureDetector(
+                        onTap: store.markAllAsRead,
+                        child: Text(
+                          'Mark all read',
+                          style: AppTextStyles.captionMicro.copyWith(
+                            color: AppColors.textAccent,
+                            fontWeight: AppFontWeights.semiBold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                AppSpacing.vSm,
                 SizedBox(
                   height: 36,
                   child: ListView(
@@ -159,13 +223,21 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 AppSpacing.vMd,
                 if (visible.isEmpty)
                   DashboardEmptyState(
-                    title: _typeFilter == NotificationType.priceChange
-                        ? 'No live price alerts yet'
-                        : 'No notifications',
-                    message: _emptyMessageForFilter(_typeFilter),
-                    actionLabel: _typeFilter != null ? 'Show all' : null,
-                    onActionPressed: _typeFilter != null
-                        ? () => setState(() => _typeFilter = null)
+                    title: _unreadOnly
+                        ? 'No unread notifications'
+                        : _typeFilter == NotificationType.priceChange
+                            ? 'No live price alerts yet'
+                            : 'No notifications',
+                    message: _unreadOnly
+                        ? 'Every notification in this filter has been marked as read.'
+                        : _emptyMessageForFilter(_typeFilter),
+                    actionLabel:
+                        (_typeFilter != null || _unreadOnly) ? 'Show all' : null,
+                    onActionPressed: (_typeFilter != null || _unreadOnly)
+                        ? () => setState(() {
+                              _typeFilter = null;
+                              _unreadOnly = false;
+                            })
                         : null,
                     icon: Icons.notifications_none_rounded,
                   )
@@ -174,9 +246,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     NotificationCard(
                       notification: notification,
                       referenceDate: store.referenceDate,
+                      onTap: () => store.markAsRead(notification.id),
+                      onToggleRead: () => store.toggleRead(notification.id),
                       onDismiss: () => store.dismissNotification(notification.id),
                       onAction: notification.actionRoute != null
-                          ? () => _handleAction(notification)
+                          ? () => _handleAction(store, notification)
                           : null,
                     ),
                     AppSpacing.vSm,
