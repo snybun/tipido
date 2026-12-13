@@ -1,0 +1,105 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isCatalogAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    function hasNoPasswordField() {
+      return !('password' in request.resource.data)
+          && !('rawPassword' in request.resource.data)
+          && !('passwordHash' in request.resource.data);
+    }
+
+    // Private per-user profile documents
+    match /users/{userId} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+          && hasNoPasswordField()
+          && request.resource.data.uid == userId;
+    }
+
+    // Private per-user budget limits (one doc per UID)
+    match /budgets/{userId} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+          && request.resource.data.userId == userId;
+    }
+
+    // Private per-user recorded expenses
+    match /expenses/{expenseId} {
+      allow read, delete: if isSignedIn()
+          && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn()
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.amount is number
+          && request.resource.data.amount > 0;
+      allow update: if isSignedIn()
+          && resource.data.userId == request.auth.uid
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.amount is number
+          && request.resource.data.amount > 0;
+    }
+
+    // Private per-user shopping list items
+    match /shopping_lists/{itemId} {
+      allow read, delete: if isSignedIn()
+          && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn()
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.quantity is int
+          && request.resource.data.quantity >= 1;
+      allow update: if isSignedIn()
+          && resource.data.userId == request.auth.uid
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.quantity is int
+          && request.resource.data.quantity >= 1;
+    }
+
+    // Private per-user favorite products
+    match /favorites/{favoriteId} {
+      allow read, delete: if isSignedIn()
+          && resource.data.userId == request.auth.uid;
+      allow create, update: if isSignedIn()
+          && request.resource.data.userId == request.auth.uid;
+    }
+
+    // Private per-user notification records
+    match /notifications/{notificationId} {
+      allow read, delete: if isSignedIn()
+          && resource.data.userId == request.auth.uid;
+      allow create, update: if isSignedIn()
+          && request.resource.data.userId == request.auth.uid;
+    }
+
+    // Shared catalog collections (read-only for signed-in users; admin writes only)
+    match /products/{productId} {
+      allow read: if isSignedIn();
+      allow write: if isCatalogAdmin();
+    }
+
+    match /stores/{storeId} {
+      allow read: if isSignedIn();
+      allow write: if isCatalogAdmin();
+    }
+
+    match /product_prices/{priceId} {
+      allow read: if isSignedIn();
+      allow write: if isCatalogAdmin();
+    }
+
+    // Deny access to any unspecified path
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
