@@ -385,4 +385,60 @@ class BudgetCalculator {
       expenseCount: periodExpenses.length,
     );
   }
+
+  static List<BudgetReminder> evaluateReminders({
+    required BudgetPlan plan,
+    required List<BudgetPeriodSummary> summaries,
+  }) {
+    if (!plan.remindersEnabled || !plan.hasAnyBudget) {
+      return const [];
+    }
+
+    final reminders = <BudgetReminder>[];
+
+    for (final summary in summaries) {
+      if (!summary.hasBudget) {
+        continue;
+      }
+      if (summary.status == BudgetLimitStatus.overBudget) {
+        reminders.add(
+          BudgetReminder(
+            period: summary.period,
+            title: '${summary.period.label} budget exceeded',
+            message:
+                'Spent ${SampleBudgetData.formatPeso(summary.totalExpenses)} — '
+                '${SampleBudgetData.formatPeso(summary.overBudgetAmount)} over your '
+                '${SampleBudgetData.formatPeso(summary.limit!)} limit.',
+            level: BudgetReminderLevel.danger,
+          ),
+        );
+      } else if (summary.status == BudgetLimitStatus.nearLimit) {
+        final remaining = summary.remainingBalance ?? 0;
+        reminders.add(
+          BudgetReminder(
+            period: summary.period,
+            title: 'Approaching ${summary.period.label.toLowerCase()} limit',
+            message:
+                '${summary.usedPercent}% of your ${SampleBudgetData.formatPeso(summary.limit!)} '
+                'budget used (${SampleBudgetData.formatPeso(remaining)} left).',
+            level: BudgetReminderLevel.warning,
+          ),
+        );
+      }
+    }
+
+    if (reminders.isEmpty) {
+      reminders.add(
+        BudgetReminder(
+          period: BudgetPeriod.monthly,
+          title: 'Budget reminders active',
+          message:
+              'Alerts trigger automatically at ${plan.reminderThresholdPercent}% of any daily, weekly, or monthly limit.',
+          level: BudgetReminderLevel.info,
+        ),
+      );
+    }
+
+    return reminders;
+  }
 }

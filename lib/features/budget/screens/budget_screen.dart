@@ -18,6 +18,7 @@ import '../utils/budget_calculator.dart';
 import '../widgets/add_expense_sheet.dart';
 import '../widgets/budget_editor_sheet.dart';
 import '../widgets/budget_overview_card.dart';
+import '../widgets/budget_reminder_banner.dart';
 import '../widgets/budget_summary_card.dart';
 import '../widgets/period_selector_bar.dart';
 import '../widgets/recent_expenses_card.dart';
@@ -127,6 +128,10 @@ class _BudgetScreenState extends State<BudgetScreen> {
         final categories = BudgetCalculator.calculateCategoryBreakdown(
           periodExpenses,
         );
+        final reminders = BudgetCalculator.evaluateReminders(
+          plan: store.plan,
+          summaries: allSummaries,
+        );
 
         return Scaffold(
           key: _scaffoldKey,
@@ -197,12 +202,19 @@ class _BudgetScreenState extends State<BudgetScreen> {
                     onActionPressed: () => _openEditBudgets(store),
                     icon: Icons.account_balance_wallet_outlined,
                   )
-                else
+                else ...[
                   BudgetOverviewCard(
                     summary: summary,
                     progressSection: SpendingProgressBar(summary: summary),
                     onEditBudget: () => _openEditBudgets(store),
                   ),
+                  AppSpacing.vSm,
+                  BudgetReminderBanner(
+                    reminders: reminders,
+                    remindersEnabled: store.plan.remindersEnabled,
+                    onConfigure: () => _openEditBudgets(store),
+                  ),
+                ],
                 AppSpacing.vMd,
                 SpendingHistoryCard(
                   period: _selectedPeriod,

@@ -178,6 +178,69 @@ class _BudgetEditorContentState extends State<_BudgetEditorContent> {
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _save(),
             ),
+            AppSpacing.vMd,
+            const Divider(height: 1),
+            AppSpacing.vSm,
+            Row(
+              children: [
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Budget Limit Reminders',
+                        style: AppTextStyles.bodyMedium,
+                      ),
+                      AppSpacing.vXxs,
+                      Text(
+                        'Alert when spending approaches a period limit',
+                        style: AppTextStyles.captionMicro,
+                      ),
+                    ],
+                  ),
+                ),
+                Switch(
+                  value: _remindersEnabled,
+                  activeThumbColor: AppColors.accentPrimary,
+                  onChanged: (value) {
+                    setState(() => _remindersEnabled = value);
+                  },
+                ),
+              ],
+            ),
+            if (_remindersEnabled) ...[
+              AppSpacing.vXs,
+              const Text('REMINDER THRESHOLD', style: AppTextStyles.eyebrow),
+              AppSpacing.vXs,
+              Wrap(
+                spacing: AppSpacing.xs,
+                children: [70, 80, 90].map((percent) {
+                  final selected = _thresholdPercent == percent;
+                  return ChoiceChip(
+                    label: Text('$percent%'),
+                    selected: selected,
+                    onSelected: (_) {
+                      setState(() => _thresholdPercent = percent);
+                    },
+                    selectedColor: AppColors.accentSoft,
+                    backgroundColor: AppColors.bgSurfaceInset,
+                    labelStyle: AppTextStyles.captionMicro.copyWith(
+                      color: selected
+                          ? AppColors.textAccent
+                          : AppColors.textPrimary,
+                      fontWeight: selected
+                          ? AppFontWeights.semiBold
+                          : AppFontWeights.medium,
+                    ),
+                    side: BorderSide(
+                      color: selected
+                          ? AppColors.accentPrimary
+                          : AppColors.borderSubtle,
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
             if (_errorMessage != null) ...[
               AppSpacing.vSm,
               Text(
