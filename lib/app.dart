@@ -84,6 +84,58 @@ class TipidoApp extends StatelessWidget {
     );
   }
 
+  /// Syncs every scoped private store present in [context] for the current user.
+  static Future<void> syncFromContext(BuildContext context) async {
+    final authService = AuthServiceScope.of(context);
+    final profileStore = ProfileStoreScope.maybeOf(context);
+    final budgetStore = BudgetStoreScope.maybeOf(context);
+    final shoppingListStore = ShoppingListStoreScope.maybeOf(context);
+    final favoritesStore = FavoritesStoreScope.maybeOf(context);
+    final notificationStore = NotificationStoreScope.maybeOf(context);
+
+    await _defaultSyncCoordinator.syncForUser(
+      authService.currentUser,
+      onSignedInSync: (signedInUser) async {
+        final uid = signedInUser.uid;
+        final tasks = <Future<void>>[
+          if (profileStore != null) profileStore.syncFromCloud(signedInUser),
+          if (budgetStore != null) budgetStore.loadBudgetFromCloud(uid),
+          if (shoppingListStore != null) shoppingListStore.loadFromCloud(uid),
+          if (favoritesStore != null) favoritesStore.loadFromCloud(uid),
+          if (notificationStore != null) notificationStore.loadFromCloud(uid),
+        ];
+        if (tasks.isNotEmpty) {
+          await Future.wait(tasks);
+        }
+      },
+      onSignedOutCleanup: () {
+        profileStore?.clearOnSignOut();
+        budgetStore?.clearOnSignOut();
+        shoppingListStore?.clearOnSignOut();
+        favoritesStore?.clearOnSignOut();
+        notificationStore?.clearOnSignOut();
+      },
+    );
+  }
+
+  /// Captures a cleanup callback for every scoped private store in [context]
+  /// so callers can clear all private session state safely after async sign-out.
+  static VoidCallback capturePrivateStoreCleanup(BuildContext context) {
+    final profileStore = ProfileStoreScope.maybeOf(context);
+    final budgetStore = BudgetStoreScope.maybeOf(context);
+    final shoppingListStore = ShoppingListStoreScope.maybeOf(context);
+    final favoritesStore = FavoritesStoreScope.maybeOf(context);
+    final notificationStore = NotificationStoreScope.maybeOf(context);
+    return () {
+      profileStore?.clearOnSignOut();
+      budgetStore?.clearOnSignOut();
+      shoppingListStore?.clearOnSignOut();
+      favoritesStore?.clearOnSignOut();
+      notificationStore?.clearOnSignOut();
+      _defaultSyncCoordinator.syncForUser(null);
+    };
+  }
+
   final AuthService? authService;
   final BudgetStore? budgetStore;
   final ShoppingListStore? shoppingListStore;

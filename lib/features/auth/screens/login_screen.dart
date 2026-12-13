@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/services/firebase_setup.dart';
@@ -67,6 +68,10 @@ class _LoginScreenState extends State<LoginScreen> {
         email: _emailController.text,
         password: _passwordController.text,
       );
+      if (!mounted) {
+        return;
+      }
+      await TipidoApp.syncFromContext(context);
       if (!mounted) {
         return;
       }
