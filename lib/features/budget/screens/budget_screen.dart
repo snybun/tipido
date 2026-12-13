@@ -18,6 +18,7 @@ import '../widgets/add_expense_sheet.dart';
 import '../widgets/budget_overview_card.dart';
 import '../widgets/period_selector_bar.dart';
 import '../widgets/recent_expenses_card.dart';
+import '../widgets/spending_progress_bar.dart';
 
 class BudgetScreen extends StatefulWidget {
   const BudgetScreen({
@@ -157,7 +158,10 @@ class _BudgetScreenState extends State<BudgetScreen> {
                   },
                 ),
                 AppSpacing.vMd,
-                BudgetOverviewCard(summary: summary),
+                BudgetOverviewCard(
+                  summary: summary,
+                  progressSection: SpendingProgressBar(summary: summary),
+                ),
                 AppSpacing.vLg,
                 SectionHeader(
                   title: 'Recent Transactions',
