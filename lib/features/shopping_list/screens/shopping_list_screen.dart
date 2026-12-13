@@ -9,18 +9,28 @@ import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/tipido_navigation_drawer.dart';
 import '../../../core/widgets/tipido_primary_button.dart';
 import '../../../core/widgets/tipido_secondary_button.dart';
+import '../../budget/models/budget_models.dart';
+import '../../budget/state/budget_store.dart';
+import '../../budget/utils/budget_calculator.dart';
 import '../../home/widgets/dashboard_states.dart';
 import '../state/shopping_list_store.dart';
+import '../utils/shopping_list_calculator.dart';
 import '../widgets/add_shopping_item_sheet.dart';
+import '../widgets/shopping_budget_card.dart';
 import '../widgets/shopping_item_card.dart';
+import '../widgets/shopping_totals_card.dart';
 
 class ShoppingListScreen extends StatefulWidget {
   const ShoppingListScreen({
     super.key,
     this.store,
+    this.budgetStore,
+    this.initialBudgetPeriod = BudgetPeriod.monthly,
   });
 
   final ShoppingListStore? store;
+  final BudgetStore? budgetStore;
+  final BudgetPeriod initialBudgetPeriod;
 
   @override
   State<ShoppingListScreen> createState() => _ShoppingListScreenState();
@@ -29,10 +39,19 @@ class ShoppingListScreen extends StatefulWidget {
 class _ShoppingListScreenState extends State<ShoppingListScreen> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   ShoppingListStore? _localStore;
+  BudgetStore? _localBudgetStore;
+  late BudgetPeriod _selectedPeriod;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedPeriod = widget.initialBudgetPeriod;
+  }
 
   @override
   void dispose() {
     _localStore?.dispose();
+    _localBudgetStore?.dispose();
     super.dispose();
   }
 
@@ -47,17 +66,40 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
     return _localStore ??= ShoppingListStore();
   }
 
+  BudgetStore _resolveBudgetStore(BuildContext context) {
+    if (widget.budgetStore != null) {
+      return widget.budgetStore!;
+    }
+    final scoped = BudgetStoreScope.maybeOf(context);
+    if (scoped != null) {
+      return scoped;
+    }
+    return _localBudgetStore ??= BudgetStore();
+  }
+
   @override
   Widget build(BuildContext context) {
     final store = _resolveStore(context);
+    final budgetStore = _resolveBudgetStore(context);
     final canPop = Navigator.of(context).canPop();
 
     return AnimatedBuilder(
-      animation: store,
+      animation: Listenable.merge([store, budgetStore]),
       builder: (context, _) {
         final items = store.items;
         final toBuyItems = store.unpurchasedItems;
         final purchasedItems = store.purchasedItems;
+        final totals = ShoppingListCalculator.calculateTotals(items);
+        final budgetSummary = BudgetCalculator.summarizePeriod(
+          plan: budgetStore.plan,
+          expenses: budgetStore.expenses,
+          period: _selectedPeriod,
+          referenceDate: budgetStore.referenceDate,
+        );
+        final budgetComparison = ShoppingListCalculator.compareWithBudget(
+          totals: totals,
+          budgetSummary: budgetSummary,
+        );
 
         return Scaffold(
           key: _scaffoldKey,
@@ -117,6 +159,20 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                   ],
                 ),
                 AppSpacing.vMd,
+                ShoppingTotalsCard(totals: totals),
+                AppSpacing.vSm,
+                ShoppingBudgetCard(
+                  comparison: budgetComparison,
+                  selectedPeriod: _selectedPeriod,
+                  unpricedPlannedCount: totals.unpricedUnpurchasedCount,
+                  onSelectPeriod: (period) {
+                    setState(() => _selectedPeriod = period);
+                  },
+                  onManageBudget: () {
+                    Navigator.of(context).pushNamed(AppRoutes.budget);
+                  },
+                ),
+                AppSpacing.vLg,
                 if (items.isEmpty)
                   DashboardEmptyState(
                     title: 'Your shopping list is empty',
